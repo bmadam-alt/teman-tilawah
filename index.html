@@ -65,7 +65,8 @@ input[type=text],input[type=search],input[type=number],input[type=date],input[ty
 .toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--green);color:var(--on);border:1px solid var(--gold);padding:8px 14px;border-radius:10px;font-size:14px;z-index:9;max-width:90%;text-align:center}
 /* layar Baca */
 .rd{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;padding:8px 10px 10px;gap:8px;overflow:hidden}
-.mwrap{flex:1;min-height:0;display:flex;flex-direction:column;overflow-x:hidden;overflow-y:auto;touch-action:pan-y}
+.mwrap{flex:1;min-height:0;display:flex;flex-direction:column;overflow-x:hidden;overflow-y:auto;touch-action:pan-y pinch-zoom}
+body.zoomed .mwrap{touch-action:auto}
 .mushaf{background:#fffdf3;color:#16271f;border:3px double #a8861c;outline:2px solid #14573f;outline-offset:-8px;border-radius:12px;padding:14px 14px 10px;flex:1;display:flex;flex-direction:column;min-height:0}
 /* mode malam: halaman mushaf gelap tanpa warna tajwid, supaya tidak menyilaukan. Warna dibalik lalu dilunturkan;
    huruf yang tadinya berwarna diterangkan agar hampir sama putihnya, lalu semuanya diberi rona krem hangat di latar abu gelap. */
@@ -92,6 +93,21 @@ body.dark .ml span.hl{background-image:linear-gradient(#e0e0e0,#e0e0e0)}
 .sheet .seg button{display:flex;align-items:center;justify-content:center;gap:4px;padding:7px 2px;font-size:14px}
 .sheet .seg svg.i{width:18px;height:18px}
 .sheet .tr{margin-top:8px;font-size:14px;max-height:28vh;overflow-y:auto}
+.gd{display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-size:14.5px}
+.gd+.gd{border-top:1px solid var(--line)}
+.gd svg.i{width:20px;height:20px;color:var(--green2);margin-top:1px}
+/* sambutan pengguna baru: sewarna sampul */
+.ob{align-items:center;justify-content:safe center;gap:14px;padding:22px 20px;text-align:center;color:#e3dcc4;background:radial-gradient(120% 75% at 50% 30%,#1d5c3d 0%,#0f3320 55%,#07190f 100%)}
+.ob>*{width:100%;max-width:400px}
+.ob img{width:88px;height:88px;border-radius:22px;box-shadow:0 8px 22px rgba(0,0,0,.45)}
+.ob h1{margin:0 0 4px;font-size:24px;font-weight:600;color:#f0d98a}
+.ob .obsub{font-size:14.5px;color:#c9d3c4}
+.ob .obcard{background:rgba(255,255,255,.07);border:1px solid rgba(240,217,138,.3);border-radius:14px;padding:12px 14px;text-align:left}
+.ob .obcard label{display:block;font-weight:600;color:#f0d98a;margin-bottom:8px}
+.ob input{background:#fffdf6;color:#16271f;border-color:transparent}
+.ob .gd{padding:6px 0}.ob .gd+.gd{border-top-color:rgba(240,217,138,.18)}.ob .gd svg.i{color:#f0d98a}
+.ob .btn{background:#d2ab3a;border-color:#d2ab3a;color:#0b2a1c}
+@media (max-height:640px){.ob{gap:9px;padding:12px 18px}.ob img{width:56px;height:56px;border-radius:15px}.ob h1{font-size:21px;margin:0}.ob .obcard{padding:9px 12px}.ob .gd{padding:4px 0;font-size:13.5px}}
 .jgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
 .jgrid button{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 0;font-weight:500}
 .jgrid button.on{background:var(--green);border-color:var(--green);color:var(--on);font-weight:600}
@@ -138,7 +154,7 @@ mark{background:var(--gold-l);color:inherit;border-radius:3px;padding:0 1px}
 /* ============ Teman Tilawah ============
    Aplikasi membaca Al-Qur'an per halaman mushaf (604 halaman) dengan catatan bacaan, target khatam, dan riwayat khatam.
    Semua data tersimpan di perangkat (localStorage); tidak ada server. */
-const APP_VERSION = '3.5 (pratinjau)';
+const APP_VERSION = '3.7 (pratinjau)';
 const KEY = 'tilawah:v1', CKEY = 'tilawah:surah';
 const PAGES = 604;
 const NAMES = ("Al-Fatihah,Al-Baqarah,Ali 'Imran,An-Nisa',Al-Ma'idah,Al-An'am,Al-A'raf,Al-Anfal,At-Taubah,Yunus,Hud,Yusuf,Ar-Ra'd,Ibrahim,Al-Hijr,An-Nahl,Al-Isra',Al-Kahf,Maryam,Taha,Al-Anbiya',Al-Hajj,Al-Mu'minun,An-Nur,Al-Furqan,Asy-Syu'ara',An-Naml,Al-Qasas,Al-'Ankabut,Ar-Rum,Luqman,As-Sajdah,Al-Ahzab,Saba',Fatir,Yasin,As-Saffat,Sad,Az-Zumar,Gafir,Fussilat,Asy-Syura,Az-Zukhruf,Ad-Dukhan,Al-Jasiyah,Al-Ahqaf,Muhammad,Al-Fath,Al-Hujurat,Qaf,Az-Zariyat,At-Tur,An-Najm,Al-Qamar,Ar-Rahman,Al-Waqi'ah,Al-Hadid,Al-Mujadalah,Al-Hasyr,Al-Mumtahanah,As-Saff,Al-Jumu'ah,Al-Munafiqun,At-Tagabun,At-Talaq,At-Tahrim,Al-Mulk,Al-Qalam,Al-Haqqah,Al-Ma'arij,Nuh,Al-Jinn,Al-Muzzammil,Al-Muddassir,Al-Qiyamah,Al-Insan,Al-Mursalat,An-Naba',An-Nazi'at,'Abasa,At-Takwir,Al-Infitar,Al-Mutaffifin,Al-Insyiqaq,Al-Buruj,At-Tariq,Al-A'la,Al-Gasyiyah,Al-Fajr,Al-Balad,Asy-Syams,Al-Lail,Ad-Duha,Asy-Syarh,At-Tin,Al-'Alaq,Al-Qadr,Al-Bayyinah,Az-Zalzalah,Al-'Adiyat,Al-Qari'ah,At-Takasur,Al-'Asr,Al-Humazah,Al-Fil,Quraisy,Al-Ma'un,Al-Kausar,Al-Kafirun,An-Nasr,Al-Lahab,Al-Ikhlas,Al-Falaq,An-Nas").split(',');
@@ -172,7 +188,7 @@ const tgl = k => { const [y, m, d] = parts(k); return `${d} ${BULAN[m - 1]} ${y}
 const isDate = k => typeof k === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(k) && !isNaN(new Date(k).getTime());
 
 /* ---------- data ---------- */
-const fresh = () => ({ v: 1, name: '', last: 1, read: {}, days: {}, plan: null, salat: false, khatam: [], marks: [], dark: false, roundStart: null, qari: QARI[0][0], rate: 1, auto: true, amarks: [], remind: { on: false, time: '18:00' } });
+const fresh = () => ({ v: 1, name: '', last: 1, read: {}, days: {}, plan: null, salat: false, khatam: [], marks: [], dark: false, roundStart: null, qari: QARI[0][0], rate: 1, auto: true, amarks: [], remind: { on: false, time: '18:00' }, ob: false });
 // Membersihkan data dari penyimpanan atau berkas cadangan: hanya bentuk dan nilai yang dikenal yang diterima.
 function clean(o) {
   const s = fresh(); if (!o || typeof o !== 'object') return s;
@@ -182,7 +198,7 @@ function clean(o) {
   if (o.read && typeof o.read === 'object') for (const k of Object.keys(o.read)) if (int(+k, 1, PAGES) && isDate(o.read[k])) s.read[+k] = o.read[k];
   if (o.days && typeof o.days === 'object') for (const k of Object.keys(o.days).slice(0, 5000)) if (isDate(k) && int(o.days[k], 1, 5000)) s.days[k] = o.days[k];
   if (o.plan && isDate(o.plan.start) && isDate(o.plan.end) && o.plan.end >= o.plan.start) s.plan = { start: o.plan.start, end: o.plan.end, base: int(o.plan.base, 0, PAGES) ? o.plan.base : 0 };
-  s.salat = o.salat === true; s.dark = o.dark === true; s.auto = o.auto !== false;
+  s.salat = o.salat === true; s.dark = o.dark === true; s.auto = o.auto !== false; s.ob = o.ob === true;
   if (o.remind && typeof o.remind === 'object') { s.remind.on = o.remind.on === true; if (/^([01]\d|2[0-3]):[0-5]\d$/.test(o.remind.time)) s.remind.time = o.remind.time; }
   if (QARI.some(q => q[0] === o.qari)) s.qari = o.qari; if ([.75, 1.25].includes(o.rate)) s.rate = o.rate;
   if (Array.isArray(o.khatam)) for (const k of o.khatam.slice(0, 500)) if (k && isDate(k.d)) s.khatam.push({ d: k.d, n: int(k.n, 1, 100000) ? k.n : 1 });
@@ -550,18 +566,68 @@ function meSettings() {
     <div class="mu" style="text-align:center">Teman Tilawah versi ${APP_VERSION}<br>Teks dan tata letak mushaf: quran.com · Terjemahan dan pencarian: Kemenag RI lewat quran.com · Pencarian kata Arab: alquran.cloud · Suara: EveryAyah (Mishary Alafasy)<br>Pengembang: BagusAdam</div>
   `;
 }
-// Profil dua bagian, seperti di Teman Tahfidz: Kemajuan (catatan bacaan) dan Pengaturan.
+// Profil tiga bagian: Kemajuan (catatan bacaan), Pengaturan, dan Panduan singkat.
+const PTAB = [['maju', 'Kemajuan'], ['atur', 'Pengaturan'], ['pandu', 'Panduan']];
+// Panduan singkat. Tiap baris: ikon (atau kosong) dan satu kalimat. Dipakai di Profil > Panduan.
+const PANDUAN = [
+  ['Membaca', [
+    ['home', 'Ketuk sampul di Beranda untuk melanjutkan dari halaman terakhir.'],
+    ['left', 'Halaman berikutnya: geser ke kanan, atau ketuk sisi kiri layar.'],
+    ['right', 'Halaman sebelumnya: geser ke kiri, atau ketuk sisi kanan layar.'],
+    ['book', 'Ketuk bagian tengah halaman untuk mode fokus (hanya ayat); ketuk lagi untuk keluar.'],
+    ['search', 'Huruf lebih besar: putar ponsel ke posisi mendatar, atau cubit layar untuk memperbesar.'],
+  ]],
+  ['Tombol di atas halaman', [
+    ['list', 'Membuka layar Cari.'],
+    ['moon', 'Mode malam: halaman gelap tanpa warna tajwid.'],
+    ['play', 'Murotal: membacakan halaman ini, ayat yang dibaca disorot.'],
+    ['mark', 'Menandai halaman supaya mudah dibuka lagi.'],
+  ]],
+  ['Menu ayat', [
+    ['check', 'Tekan lama sebuah ayat untuk memilihnya: putar murotal dari ayat itu, lihat terjemahan Kemenag, atau tandai ayat.'],
+  ]],
+  ['Catatan bacaan', [
+    ['check', 'Halaman dicatat sudah dibaca bila tampil 20 detik atau lebih lalu dibalik maju. Yang dibalik lebih cepat hanya lewat.'],
+    ['check', 'Di bawah halaman ada "Tandai dibaca" dan "Batalkan tanda" untuk mengaturnya sendiri.'],
+    ['search', 'Apa pun yang dibuka dari layar Cari adalah bacaan lepas: tidak dicatat ke khatam. Ketuk "Catat" bila ingin dihitung.'],
+    ['chart', 'Catatan harian dan riwayat khatam ada di Profil > Kemajuan.'],
+  ]],
+  ['Cari, Target, dan lainnya', [
+    ['search', 'Cari: kata kunci di terjemahan, surah, juz, penanda, dan bacaan rutin (Al-Kahf, Yasin, Al-Waqi\'ah, Al-Mulk).'],
+    ['target', 'Target: pilih tenggat khatam, aplikasi menghitung jatah halaman per hari. Pengingat harian juga di sana.'],
+    ['user', 'Pengaturan: qari dan kecepatan murotal, simpan juz untuk dibaca tanpa internet, cadangkan dan pulihkan data.'],
+  ]],
+];
+const guideCards = () => PANDUAN.map(([judul, baris]) => `<div class="cd"><h3>${judul}</h3>${baris.map(([ic, tx]) => `<div class="gd">${ico(ic)}<span>${esc(tx)}</span></div>`).join('')}</div>`).join('');
 function viewMe() {
-  const atur = V.ptab === 'atur';
-  return `<header class="hd"><span class="ttl">Profil</span>${atur ? '' : `<button class="ib" data-a="share" aria-label="Bagikan atau salin catatan bacaan">${ico('share')}</button>`}</header>
-  <main><div class="seg" role="tablist">${[['maju', 'Kemajuan'], ['atur', 'Pengaturan']].map(([id, nm]) => `<button role="tab" data-a="ptab" data-v="${id}" class="${(id === 'atur') === atur ? 'on' : ''}" aria-selected="${(id === 'atur') === atur}">${nm}</button>`).join('')}</div>
-    ${atur ? meSettings() : logCards()}
+  const tab = PTAB.some(t => t[0] === V.ptab) ? V.ptab : 'maju';
+  return `<header class="hd"><span class="ttl">Profil${S.name ? ' · ' + esc(S.name) : ''}</span>${tab === 'maju' ? `<button class="ib" data-a="share" aria-label="Bagikan atau salin catatan bacaan">${ico('share')}</button>` : ''}</header>
+  <main><div class="seg three" role="tablist">${PTAB.map(([id, nm]) => `<button role="tab" data-a="ptab" data-v="${id}" class="${id === tab ? 'on' : ''}" aria-selected="${id === tab}">${nm}</button>`).join('')}</div>
+    ${tab === 'atur' ? meSettings() : tab === 'pandu' ? guideCards() : logCards()}
   </main>${nav()}`;
+}
+/* ---------- sambutan pengguna baru ----------
+   Tampil sekali, saat belum ada nama dan belum ada bacaan. Menanyakan nama panggilan dan memberi tiga petunjuk inti;
+   panduan lengkapnya ada di Profil > Panduan. */
+const needOb = () => !S.ob && !S.name && !readCount() && !S.khatam.length && !Object.keys(S.days).length;
+function viewOb() {
+  return `<main class="ob">
+    <img src="icons/icon-192.png" alt="" width="88" height="88">
+    <div><h1>Assalamu'alaikum</h1><div class="obsub">Selamat datang di Teman Tilawah, teman membaca Al-Qur'an setiap hari.</div></div>
+    <div class="obcard"><label for="obname">Siapa nama panggilan Anda?</label>
+      <input type="text" id="obname" maxlength="24" placeholder="Nama panggilan" autocomplete="off" autocapitalize="words" enterkeyhint="done"></div>
+    <div class="obcard"><div class="gd">${ico('home')}<span>Ketuk sampul untuk mulai membaca.</span></div>
+      <div class="gd">${ico('left')}<span>Geser ke kanan atau ketuk sisi kiri untuk halaman berikutnya.</span></div>
+      <div class="gd">${ico('check')}<span>Tekan lama sebuah ayat untuk murotal, terjemahan, dan penanda.</span></div></div>
+    <button class="btn" data-a="obstart">Bismillah, mulai</button>
+    <div class="obsub" style="font-size:13px">Panduan lengkap ada di Profil › Panduan.</div>
+  </main>`;
 }
 
 function render() {
   document.body.classList.toggle('dark', S.dark);
-  const v = V.tab === 'read' ? viewRead() : V.tab === 'plan' ? viewPlan() : V.tab === 'me' ? viewMe() : viewHome();
+  if (V.tab !== 'ob' && needOb()) V.tab = 'ob';   // pengguna baru (atau sesudah hapus data): sambutan dulu
+  const v = V.tab === 'ob' ? viewOb() : V.tab === 'read' ? viewRead() : V.tab === 'plan' ? viewPlan() : V.tab === 'me' ? viewMe() : viewHome();
   const reading = V.tab === 'read' && !V.jump; if (!reading && V.focus) setFocus(false);
   if (!reading) V.shownPage = null;   // waktu tampil dihitung ulang saat halaman dibuka lagi
   $('#app').className = (reading ? 'reading' : '') + (reading && V.focus ? ' focus' : '');
@@ -588,7 +654,10 @@ function snapBack(el) {
   const from = el.style.transform || 'none'; el.style.transform = '';
   if (from !== 'none' && el.animate) el.animate([{ transform: from }, { transform: 'none' }], { duration: 180, easing: 'ease-out' });
 }
-document.addEventListener('touchstart', e => { sw0 = e.touches.length === 1 && e.target.closest('.mwrap') ? { x: e.touches[0].clientX, y: e.touches[0].clientY, lock: null, el: null, dx: 0 } : null; }, { passive: true });
+// Saat layar sedang diperbesar dengan cubitan, geseran dipakai untuk menggeser tampilan, bukan membalik halaman.
+const zoomed = () => !!(window.visualViewport && visualViewport.scale > 1.02);
+if (window.visualViewport) visualViewport.addEventListener('resize', () => document.body.classList.toggle('zoomed', zoomed()));
+document.addEventListener('touchstart', e => { sw0 = e.touches.length === 1 && !zoomed() && e.target.closest('.mwrap') ? { x: e.touches[0].clientX, y: e.touches[0].clientY, lock: null, el: null, dx: 0 } : null; }, { passive: true });
 document.addEventListener('touchmove', e => {
   if (!sw0 || e.touches.length !== 1 || V.tab !== 'read' || V.jump) return;
   const dx = e.touches[0].clientX - sw0.x, dy = e.touches[0].clientY - sw0.y;
@@ -865,6 +934,7 @@ const A = {
   // (arah baca mushaf), bagian tengah = masuk atau keluar mode fokus.
   focus: (el, e) => {
     if (lpHold) { lpHold = false; return; }                 // ketukan penutup dari tekan lama
+    if (zoomed()) return;                                    // sedang diperbesar: ketukan tidak membalik halaman
     if (V.sel) { V.sel = null; V.selTr = null; return render(); } // menu ayat terbuka: ketukan di halaman menutupnya
     if (Date.now() - swAt < 500 || !pages[V.page]) return; // ketukan sisa dari gerakan geser diabaikan
     if (e && typeof e.clientX === 'number' && e.detail !== 0) { const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / (r.width || 1); if (x < .25) return turn(1); if (x > .75) return turn(-1); }
@@ -882,7 +952,12 @@ const A = {
   salat: () => { S.salat = !S.salat; save(); render(); },
   okkhatam: () => { V.khatam = 0; render(); },
   dark: () => { S.dark = !S.dark; save(); render(); },
-  ptab: el => { V.ptab = el.dataset.v === 'atur' ? 'atur' : 'maju'; render(); },
+  ptab: el => { V.ptab = PTAB.some(t => t[0] === el.dataset.v) ? el.dataset.v : 'maju'; render(); },
+  obstart: () => {
+    const n = (($('#obname') || {}).value || '').trim().slice(0, 24);
+    if (!n) { toast('Isi nama panggilan Anda dulu.'); const f = $('#obname'); if (f) f.focus(); return; }
+    S.name = n; S.ob = true; save(); V.tab = 'home'; render(); toast(`Assalamu'alaikum, ${n}. Ketuk sampul untuk mulai membaca.`);
+  },
   name: () => { S.name = (($('#pname') || {}).value || '').trim().slice(0, 24); save(); render(); toast('Nama disimpan'); },
   share: async () => {
     const text = reportText();
@@ -907,14 +982,14 @@ document.addEventListener('change', async e => {
       const f = el.files[0]; if (f.size > 2e6) throw new Error('besar');
       const o = JSON.parse(await f.text()); if (!o || o.app !== 'teman-tilawah' || !o.data) throw new Error('bukan');
       if (!confirm('Ganti data di perangkat ini dengan isi berkas cadangan?')) return;
-      S = clean(o.data); save(); V.page = S.last; V.khatam = 0; stopAudio(); render(); toast('Data dipulihkan');
+      S = clean(o.data); S.ob = true; save(); V.tab = 'me'; V.page = S.last; V.khatam = 0; stopAudio(); render(); toast('Data dipulihkan');
     } catch (err) { toast('Berkas ini bukan cadangan Teman Tilawah yang sah.'); }
   }
 });
 document.addEventListener('input', e => { if (e.target.id === 'sq') filterSurah(e.target.value); });
 document.addEventListener('keydown', e => {
   // di komputer: panah kiri = halaman berikutnya, panah kanan = halaman sebelumnya (arah baca mushaf)
-  if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) { turn(e.key === 'ArrowLeft' ? 1 : -1); return; } if (e.key === 'Enter' && e.target.id === 'jpage') A.jgo(); if (e.key === 'Enter' && e.target.id === 'kq') A.ksearch(); if (e.key === 'Enter' && e.target.id === 'pname') A.name(); });
+  if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) { turn(e.key === 'ArrowLeft' ? 1 : -1); return; } if (e.key === 'Enter' && e.target.id === 'jpage') A.jgo(); if (e.key === 'Enter' && e.target.id === 'kq') A.ksearch(); if (e.key === 'Enter' && e.target.id === 'pname') A.name(); if (e.key === 'Enter' && e.target.id === 'obname') A.obstart(); });
 let rsT = 0; addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { if (V.tab === 'read' && !V.jump) fitMushaf(); }, 150); });
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 render(); loadSurahs();
