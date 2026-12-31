@@ -87,6 +87,8 @@ body.dark .ml span.hl{background-image:linear-gradient(#e0e0e0,#e0e0e0)}
 .pl{display:flex;align-items:center;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 4px}
 .pl .ttl{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;padding-left:6px}
 .seg.three{grid-template-columns:repeat(3,1fr)}
+.seg.five{grid-template-columns:1.6fr repeat(4,1fr);gap:5px}
+.seg.five button{padding:9px 2px}
 .seg.four{grid-template-columns:1.25fr 1fr .8fr 1.25fr;gap:5px}
 .seg.four button{padding:8px 2px;font-size:14px;white-space:nowrap}
 .mushaf{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -157,7 +159,7 @@ mark{background:var(--gold-l);color:inherit;border-radius:3px;padding:0 1px}
 /* ============ Teman Tilawah ============
    Aplikasi membaca Al-Qur'an per halaman mushaf (604 halaman) dengan catatan bacaan, target khatam, dan riwayat khatam.
    Semua data tersimpan di perangkat (localStorage); tidak ada server. */
-const APP_VERSION = '3.8 (pratinjau)';
+const APP_VERSION = '3.9 (pratinjau)';
 const KEY = 'tilawah:v1', CKEY = 'tilawah:surah';
 const PAGES = 604;
 const NAMES = ("Al-Fatihah,Al-Baqarah,Ali 'Imran,An-Nisa',Al-Ma'idah,Al-An'am,Al-A'raf,Al-Anfal,At-Taubah,Yunus,Hud,Yusuf,Ar-Ra'd,Ibrahim,Al-Hijr,An-Nahl,Al-Isra',Al-Kahf,Maryam,Taha,Al-Anbiya',Al-Hajj,Al-Mu'minun,An-Nur,Al-Furqan,Asy-Syu'ara',An-Naml,Al-Qasas,Al-'Ankabut,Ar-Rum,Luqman,As-Sajdah,Al-Ahzab,Saba',Fatir,Yasin,As-Saffat,Sad,Az-Zumar,Gafir,Fussilat,Asy-Syura,Az-Zukhruf,Ad-Dukhan,Al-Jasiyah,Al-Ahqaf,Muhammad,Al-Fath,Al-Hujurat,Qaf,Az-Zariyat,At-Tur,An-Najm,Al-Qamar,Ar-Rahman,Al-Waqi'ah,Al-Hadid,Al-Mujadalah,Al-Hasyr,Al-Mumtahanah,As-Saff,Al-Jumu'ah,Al-Munafiqun,At-Tagabun,At-Talaq,At-Tahrim,Al-Mulk,Al-Qalam,Al-Haqqah,Al-Ma'arij,Nuh,Al-Jinn,Al-Muzzammil,Al-Muddassir,Al-Qiyamah,Al-Insan,Al-Mursalat,An-Naba',An-Nazi'at,'Abasa,At-Takwir,Al-Infitar,Al-Mutaffifin,Al-Insyiqaq,Al-Buruj,At-Tariq,Al-A'la,Al-Gasyiyah,Al-Fajr,Al-Balad,Asy-Syams,Al-Lail,Ad-Duha,Asy-Syarh,At-Tin,Al-'Alaq,Al-Qadr,Al-Bayyinah,Az-Zalzalah,Al-'Adiyat,Al-Qari'ah,At-Takasur,Al-'Asr,Al-Humazah,Al-Fil,Quraisy,Al-Ma'un,Al-Kausar,Al-Kafirun,An-Nasr,Al-Lahab,Al-Ikhlas,Al-Falaq,An-Nas").split(',');
@@ -201,7 +203,7 @@ function clean(o) {
   if (o.read && typeof o.read === 'object') for (const k of Object.keys(o.read)) if (int(+k, 1, PAGES) && isDate(o.read[k])) s.read[+k] = o.read[k];
   if (o.days && typeof o.days === 'object') for (const k of Object.keys(o.days).slice(0, 5000)) if (isDate(k) && int(o.days[k], 1, 5000)) s.days[k] = o.days[k];
   if (o.plan && isDate(o.plan.start) && isDate(o.plan.end) && o.plan.end >= o.plan.start) s.plan = { start: o.plan.start, end: o.plan.end, base: int(o.plan.base, 0, PAGES) ? o.plan.base : 0 };
-  s.salat = o.salat === true; s.dark = o.dark === true; s.auto = o.auto !== false; s.ob = o.ob === true; if ([0, 1, 2].includes(o.bold)) s.bold = o.bold;
+  s.salat = o.salat === true; s.dark = o.dark === true; s.auto = o.auto !== false; s.ob = o.ob === true; if ([0, 1, 2, 3, 4].includes(o.bold)) s.bold = o.bold;
   if (o.remind && typeof o.remind === 'object') { s.remind.on = o.remind.on === true; if (/^([01]\d|2[0-3]):[0-5]\d$/.test(o.remind.time)) s.remind.time = o.remind.time; }
   if (QARI.some(q => q[0] === o.qari)) s.qari = o.qari; if ([.75, 1.25].includes(o.rate)) s.rate = o.rate;
   if (Array.isArray(o.khatam)) for (const k of o.khatam.slice(0, 500)) if (k && isDate(k.d)) s.khatam.push({ d: k.d, n: int(k.n, 1, 100000) ? k.n : 1 });
@@ -334,8 +336,11 @@ function pageHtml(p) {
   const geser = BOLD[S.bold] || [], few = p <= 2 ? 'few' : '', hc = geser.length ? h.replace(/ data-k="[^"]*"/g, '') : '';
   return `<div class="mushaf"><div class="mhead"><span>Juz ${juzOf(p)}</span><span>${p}</span><span>${esc(NAMES[first - 1])}</span></div><div class="lapis"><div class="mbody ${few}">${h}</div>${geser.map(([x, y]) => `<div class="mbody salin ${few}" aria-hidden="true" style="transform:translate(${x}px,${y}px)">${hc}</div>`).join('')}</div></div>`;
 }
-// Tingkat ketebalan huruf mushaf: geseran (piksel) tiap lapisan salinan. 0 = normal, 1 = tebal, 2 = lebih tebal.
-const BOLD = [[], [[.35, 0]], [[.5, 0], [0, .4], [.5, .4]]];
+// Tingkat ketebalan huruf mushaf: geseran (piksel) tiap lapisan salinan. 0 = normal, 1 sampai 4 = makin tebal.
+// Pada tingkat 3 dan 4 ada lapisan di tengah-tengah, supaya goresan tetap menyatu dan tidak tampak berbayang ganda.
+const BOLD = [[], [[.35, 0]], [[.5, 0], [0, .4], [.5, .4]],
+  [[.4, 0], [.8, 0], [0, .6], [.4, .6], [.8, .6], [.4, .3]],
+  [[.55, 0], [1.1, 0], [0, .8], [.55, .8], [1.1, .8], [0, .4], [.55, .4], [1.1, .4]]];
 // Ukuran huruf disesuaikan agar baris terpanjang pas selebar halaman, lalu baris diratakan kiri-kanan.
 function fitMushaf() {
   const body = $('.mbody'); if (!body) return;
@@ -569,7 +574,7 @@ function meSettings() {
   return `
     <div class="cd"><h3><label for="pname">Nama</label></h3><div class="row"><input type="text" id="pname" maxlength="24" value="${esc(S.name)}" placeholder="Nama panggilan" autocomplete="off"><button class="btn sm" style="width:auto;padding:9px 18px" data-a="name">Simpan</button></div></div>
     <div class="cd"><div class="row"><h3 style="margin:0">Mode malam</h3><button class="sw ${S.dark ? 'on' : ''}" data-a="dark" role="switch" aria-checked="${S.dark}" aria-label="Mode malam"></button></div></div>
-    <div class="cd"><h3>Ketebalan huruf mushaf</h3><div class="seg three">${[[0, 'Normal'], [1, 'Tebal'], [2, 'Lebih tebal']].map(([v, nm]) => `<button data-a="bold" data-v="${v}" class="${S.bold === v ? 'on' : ''}" aria-pressed="${S.bold === v}">${nm}</button>`).join('')}</div></div>
+    <div class="cd"><h3>Ketebalan huruf mushaf</h3><div class="mu" style="margin-bottom:8px">Makin besar angkanya, makin tebal hurufnya. Warna tajwid tidak berubah.</div><div class="seg five" role="group" aria-label="Ketebalan huruf mushaf">${[[0, 'Normal'], [1, '1'], [2, '2'], [3, '3'], [4, '4']].map(([v, nm]) => `<button data-a="bold" data-v="${v}" class="${S.bold === v ? 'on' : ''}" aria-pressed="${S.bold === v}">${nm}</button>`).join('')}</div></div>
     <div class="cd"><h3><label for="qsel">Murotal</label></h3><select id="qsel" data-c="qari">${QARI.map(q => `<option value="${q[0]}" ${q[0] === qari()[0] ? 'selected' : ''}>${esc(q[1])}</option>`).join('')}</select>
       <div class="seg three" style="margin-top:8px">${[[.75, 'Pelan'], [1, 'Normal'], [1.25, 'Cepat']].map(([v, nm]) => `<button data-a="rate" data-v="${v}" class="${rate() === v ? 'on' : ''}" aria-pressed="${rate() === v}">${nm}</button>`).join('')}</div>
       <div class="row" style="margin-top:10px"><span>Lanjut otomatis ke halaman berikutnya</span><button class="sw ${S.auto ? 'on' : ''}" data-a="auto" role="switch" aria-checked="${S.auto}" aria-label="Lanjut otomatis ke halaman berikutnya"></button></div></div>
@@ -966,7 +971,7 @@ const A = {
   salat: () => { S.salat = !S.salat; save(); render(); },
   okkhatam: () => { V.khatam = 0; render(); },
   dark: () => { S.dark = !S.dark; save(); render(); },
-  bold: el => { const v = +el.dataset.v; S.bold = [0, 1, 2].includes(v) ? v : 2; save(); redraw(); },
+  bold: el => { const v = +el.dataset.v; S.bold = [0, 1, 2, 3, 4].includes(v) ? v : 2; save(); redraw(); },
   ptab: el => { V.ptab = PTAB.some(t => t[0] === el.dataset.v) ? el.dataset.v : 'maju'; render(); },
   obstart: () => {
     const n = (($('#obname') || {}).value || '').trim().slice(0, 24);
