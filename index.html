@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Pagar pengaman: halaman hanya boleh memuat kode dan data dari alamat yang memang dipakai aplikasi ini. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com https://quran.com; img-src 'self' data: blob:; media-src 'self' blob: https://everyayah.com; connect-src 'self' blob: https://api.alquran.cloud https://api.quran.com https://quran.com https://everyayah.com https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="theme-color" content="#0b3d2e">
+<title>Teman Tilawah — Baca Al-Qur'an setiap hari</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Teman Tilawah">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=El+Messiri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f1e1;--card:#fffdf6;--ink:#16271f;--mute:#5b6a60;--line:#d9cfa9;--green:#0b3d2e;--green2:#14573f;--gold:#c9a227;--gold-l:#f3e3a6;--on:#f4ecd6;--track:#e4dab8;--red:#a32d2d}
+body.dark{--bg:#06140f;--card:#0d241b;--ink:#ece6d2;--mute:#9db0a3;--line:#24483a;--green:#0b3d2e;--green2:#2f8f68;--track:#1c3a2e;--gold-l:#5a4a12;--red:#f09595}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:"El Messiri",system-ui,sans-serif;font-size:16px;line-height:1.45;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.ar{font-family:"Amiri Quran",serif}
+#app{height:100vh;height:100dvh;max-width:520px;margin:0 auto;display:flex;flex-direction:column}
+.hd{background:var(--green);color:var(--on);padding:10px 14px;display:flex;align-items:center;gap:10px;font-weight:600;border-bottom:3px solid var(--gold);padding-top:calc(10px + env(safe-area-inset-top))}
+.hd .ttl{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{background:none;border:0;color:inherit;padding:6px;border-radius:8px;display:flex;align-items:center;gap:4px}
+.ib.on{color:var(--gold)}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+main{flex:1;min-height:0;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px}
+.cd{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.cd h3{margin:0 0 6px;font-size:16px;font-weight:600}
+.mu{color:var(--mute);font-size:14px}
+.big{font-size:20px;font-weight:600;margin:2px 0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.btn{display:block;width:100%;background:var(--green);color:var(--on);border:1px solid var(--green);border-radius:10px;padding:11px 12px;text-align:center;font-weight:600}
+.btn.gh{background:transparent;color:var(--ink);border-color:var(--green2)}
+.btn.sm{padding:8px 10px;font-weight:500}
+.btn.on{background:var(--green);color:var(--on)}
+.btn:disabled{opacity:.5}
+.link{background:none;border:0;padding:4px;color:var(--green2);text-decoration:underline;font-size:14px}
+.bar{height:9px;background:var(--track);border-radius:5px;overflow:hidden;margin:8px 0 6px}
+.bar i{display:block;height:100%;background:var(--gold)}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.grid3 .cd{padding:10px 6px}
+.nav{display:flex;background:#0f3a28;border-top:1px solid rgba(240,217,138,.28);padding-bottom:env(safe-area-inset-bottom)}
+.nav button{flex:1;background:none;border:0;padding:8px 0 6px;font-size:12px;color:#a9bcae;display:flex;flex-direction:column;align-items:center;gap:2px}
+.nav button.on{color:#f0d98a;font-weight:600}
+input[type=text],input[type=number],input[type=date],input[type=time],select{width:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+.chart{display:flex;gap:8px;align-items:flex-end;height:110px}
+.chart div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;font-size:12px;color:var(--mute);height:100%}
+.chart b{width:100%;background:var(--green2);border-radius:4px 4px 0 0;display:block;min-height:2px}
+.chart .td b{background:var(--gold)}
+.sw{width:46px;height:26px;border-radius:13px;border:1px solid var(--line);background:var(--track);position:relative;flex:none;padding:0}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--card);transition:left .15s}
+.sw.on{background:var(--green2)}
+.sw.on::after{left:22px}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--green);color:var(--on);border:1px solid var(--gold);padding:8px 14px;border-radius:10px;font-size:14px;z-index:9;max-width:90%;text-align:center}
+/* layar Baca */
+.rd{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;padding:8px 10px 10px;gap:8px}
+.mwrap{flex:1;min-height:0;display:flex;flex-direction:column;overflow:auto}
+.mushaf{background:#fffdf3;color:#16271f;border:3px double #a8861c;outline:2px solid #14573f;outline-offset:-8px;border-radius:12px;padding:14px 14px 10px;flex:1;display:flex;flex-direction:column;min-height:0}
+/* mode gelap: halaman mushaf ikut gelap. Warna dibalik lalu ronanya diputar kembali, supaya warna tajwid tetap dikenali. */
+body.dark .mushaf{filter:invert(1) hue-rotate(180deg)}
+.mhead{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:600;margin-bottom:4px;direction:ltr}
+.mhead span{background:#fff;border:1.5px solid #14573f;border-radius:99px;padding:0 10px;color:#143d22;white-space:nowrap}
+.mbody{flex:1;display:flex;flex-direction:column;justify-content:space-between;min-height:0}
+.mbody.few{justify-content:center;gap:6px}
+.ml{white-space:nowrap;direction:rtl;text-align:center}
+.ml.just{display:flex;justify-content:space-between}
+.msur{font-size:.8em;line-height:1.7;border:1.5px solid #14573f;border-radius:8px;background:#e6f1e4}
+.mbis{font-size:.85em;line-height:1.9}
+.ml span.hl{background:linear-gradient(#f3e3a6,#f3e3a6) center/100% 1.3em no-repeat}
+.pl{display:flex;align-items:center;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 4px}
+.pl .ttl{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;padding-left:6px}
+.seg.three{grid-template-columns:repeat(3,1fr)}
+.seg.four{grid-template-columns:1.25fr 1fr .8fr 1.25fr;gap:5px}
+.seg.four button{padding:8px 2px;font-size:14px;white-space:nowrap}
+.mushaf{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.sheet{position:absolute;left:10px;right:10px;bottom:36px;z-index:3;background:var(--card);border:1px solid var(--gold);border-radius:14px;padding:6px 10px 10px;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+.sheet.top{bottom:auto;top:10px}
+.sheet .seg button{display:flex;align-items:center;justify-content:center;gap:4px;padding:7px 2px;font-size:14px}
+.sheet .seg svg.i{width:18px;height:18px}
+.sheet .tr{margin-top:8px;font-size:14px;max-height:28vh;overflow-y:auto}
+.jgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.jgrid button{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 0;font-weight:500}
+.done{background:var(--gold-l);color:var(--ink);border-color:var(--gold)}
+/* mode fokus: hanya halaman mushaf. mode mendatar: halaman selebar layar, digulir ke bawah */
+#app.reading{max-width:1000px}
+#app.focus .hd,#app.focus .pl,#app.focus .nav,#app.focus .rd>.row{display:none}
+#app.focus .rd{padding:4px}
+.rd.land .mushaf{flex:none}
+.rd.land .mbody{display:block}
+/* halaman depan: sampul ditampilkan sebagai buku yang melayang di atas latar hijau bergradasi:
+   sudut membulat, bayangan lembut, kilau tipis, dan keterangan berbentuk pil. Gambarnya sendiri tidak diubah. */
+.home{padding:14px 14px 14px;overflow:hidden;gap:8px;background:radial-gradient(120% 75% at 50% 38%,#1d5c3d 0%,#0f3320 55%,#07190f 100%)}
+.cover{flex:1;min-height:0;width:100%;background:none;border:0;padding:0;color:#f0d98a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
+.cvwrap{flex:1 1 0;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;container-type:size}
+.book{position:relative;width:min(100cqw,66.667cqh);aspect-ratio:2/3;border-radius:16px;overflow:hidden;background:#11371f;box-shadow:0 18px 38px rgba(0,0,0,.55),0 3px 8px rgba(0,0,0,.4),0 0 0 1px rgba(240,217,138,.18);transition:transform .15s}
+.cover:active .book{transform:scale(.985)}
+.book img{width:100%;height:100%;object-fit:cover;display:block;-webkit-user-drag:none;user-select:none}
+.book::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(270deg,rgba(0,0,0,.32) 0,rgba(0,0,0,0) 4.5%),linear-gradient(108deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,0) 30%,rgba(255,255,255,0) 70%,rgba(0,0,0,.2) 100%)}
+.cv-info{position:absolute;left:50%;bottom:7.2%;transform:translateX(-50%);z-index:1;display:inline-flex;align-items:center;gap:6px;max-width:82%;padding:8px 10px 8px 16px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid rgba(240,217,138,.35);font-size:14.5px;font-weight:500;white-space:nowrap}
+.cv-info svg.i{width:18px;height:18px}
+@media (orientation:landscape) and (max-height:560px){.cover{flex-direction:row;gap:28px}.cvwrap{flex:0 0 auto;width:auto;height:100%;aspect-ratio:2/3}}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:none}
+.seg button{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px;font-weight:500}
+.seg button.on{background:var(--green);border-color:var(--green);color:var(--on);font-weight:600}
+.slist{max-height:38vh;overflow-y:auto;margin-top:8px;border:1px solid var(--line);border-radius:10px}
+.slist button{display:flex;justify-content:space-between;gap:8px;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:8px 10px;text-align:left}
+.slist button[hidden]{display:none}
+.klist{max-height:46vh;overflow-y:auto;margin-top:8px;border:1px solid var(--line);border-radius:10px}
+.klist button{display:flex;flex-direction:column;gap:2px;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;font-size:14px}
+.klist b{font-weight:600;color:var(--green2)}
+.klist .ktx-ar{font-size:19px;line-height:2;text-align:right;width:100%}
+mark{background:var(--gold-l);color:inherit;border-radius:3px;padding:0 1px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:14px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+/* ============ Teman Tilawah ============
+   Aplikasi membaca Al-Qur'an per halaman mushaf (604 halaman) dengan catatan bacaan, target khatam, dan riwayat khatam.
+   Semua data tersimpan di perangkat (localStorage); tidak ada server. */
+const APP_VERSION = '2.6 (pratinjau)';
+const KEY = 'tilawah:v1', CKEY = 'tilawah:surah';
+const PAGES = 604;
+const NAMES = ("Al-Fatihah,Al-Baqarah,Ali 'Imran,An-Nisa',Al-Ma'idah,Al-An'am,Al-A'raf,Al-Anfal,At-Taubah,Yunus,Hud,Yusuf,Ar-Ra'd,Ibrahim,Al-Hijr,An-Nahl,Al-Isra',Al-Kahf,Maryam,Taha,Al-Anbiya',Al-Hajj,Al-Mu'minun,An-Nur,Al-Furqan,Asy-Syu'ara',An-Naml,Al-Qasas,Al-'Ankabut,Ar-Rum,Luqman,As-Sajdah,Al-Ahzab,Saba',Fatir,Yasin,As-Saffat,Sad,Az-Zumar,Gafir,Fussilat,Asy-Syura,Az-Zukhruf,Ad-Dukhan,Al-Jasiyah,Al-Ahqaf,Muhammad,Al-Fath,Al-Hujurat,Qaf,Az-Zariyat,At-Tur,An-Najm,Al-Qamar,Ar-Rahman,Al-Waqi'ah,Al-Hadid,Al-Mujadalah,Al-Hasyr,Al-Mumtahanah,As-Saff,Al-Jumu'ah,Al-Munafiqun,At-Tagabun,At-Talaq,At-Tahrim,Al-Mulk,Al-Qalam,Al-Haqqah,Al-Ma'arij,Nuh,Al-Jinn,Al-Muzzammil,Al-Muddassir,Al-Qiyamah,Al-Insan,Al-Mursalat,An-Naba',An-Nazi'at,'Abasa,At-Takwir,Al-Infitar,Al-Mutaffifin,Al-Insyiqaq,Al-Buruj,At-Tariq,Al-A'la,Al-Gasyiyah,Al-Fajr,Al-Balad,Asy-Syams,Al-Lail,Ad-Duha,Asy-Syarh,At-Tin,Al-'Alaq,Al-Qadr,Al-Bayyinah,Az-Zalzalah,Al-'Adiyat,Al-Qari'ah,At-Takasur,Al-'Asr,Al-Humazah,Al-Fil,Quraisy,Al-Ma'un,Al-Kausar,Al-Kafirun,An-Nasr,Al-Lahab,Al-Ikhlas,Al-Falaq,An-Nas").split(',');
+const AYAT = [7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6];
+const JUZ_PAGE = [1, 22, 42, 62, 82, 102, 121, 142, 162, 182, 201, 222, 242, 262, 282, 302, 322, 342, 362, 382, 402, 422, 442, 462, 482, 502, 522, 542, 562, 582];
+// Qari untuk murotal (nama folder di everyayah.com).
+const QARI = [['Alafasy_64kbps', 'Mishary Alafasy'], ['Husary_64kbps', 'Mahmud Khalil Al-Husary'], ['Husary_Muallim_128kbps', "Al-Husary (mu'allim, pelan)"], ['Minshawy_Murattal_128kbps', 'Muhammad Siddiq Al-Minshawi'], ['Abdul_Basit_Murattal_64kbps', 'Abdul Basit Abdus Samad']];
+const HARI = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'], BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const p3 = n => String(n).padStart(3, '0');
+// kunci ayat yang sah: "surah:ayat" dengan nomor yang memang ada
+const isKey = k => { if (typeof k !== 'string' || !/^\d{1,3}:\d{1,3}$/.test(k)) return false; const [s, n] = k.split(':').map(Number); return s >= 1 && s <= 114 && n >= 1 && n <= AYAT[s - 1]; };
+const ICON = {
+  search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4', target: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 12h.01',
+  prev: 'M6 5v14M19 5l-10 7 10 7z', next: 'M18 5v14M5 5l10 7-10 7z', x: 'M6 6l12 12M18 6L6 18',
+  moon: 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z',
+  home: 'M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z', book: 'M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v13',
+  chart: 'M5 20V11M12 20V5M19 20v-6', user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20c1-4 4-5 8-5s7 1 8 5', back: 'M15 5l-7 7 7 7', left: 'M15 5l-7 7 7 7', right: 'M9 5l7 7-7 7',
+  play: 'M7 5l12 7-12 7z', pause: 'M8 5v14M16 5v14', mark: 'M7 4h10v16l-5-4-5 4z', check: 'M5 12l5 5 9-10', share: 'M12 15V4M8 8l4-4 4 4M5 13v6h14v-6', flame: 'M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3 0-6 1-9z', list: 'M5 7h14M5 12h14M5 17h14',
+};
+const ico = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[n]}"/></svg>`;
+
+/* ---------- tanggal ---------- */
+const dkey = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const today = () => dkey(new Date());
+const parts = k => k.split('-').map(Number);
+const addDays = (k, n) => { const [y, m, d] = parts(k); return dkey(new Date(y, m - 1, d + n)); };
+const diffDays = (a, b) => { const u = k => { const [y, m, d] = parts(k); return Date.UTC(y, m - 1, d); }; return Math.round((u(b) - u(a)) / 864e5); };
+const tgl = k => { const [y, m, d] = parts(k); return `${d} ${BULAN[m - 1]} ${y}`; };
+const isDate = k => typeof k === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(k) && !isNaN(new Date(k).getTime());
+
+/* ---------- data ---------- */
+const fresh = () => ({ v: 1, name: '', last: 1, read: {}, days: {}, plan: null, salat: false, khatam: [], marks: [], dark: false, roundStart: null, qari: QARI[0][0], rate: 1, auto: true, amarks: [], remind: { on: false, time: '18:00' } });
+// Membersihkan data dari penyimpanan atau berkas cadangan: hanya bentuk dan nilai yang dikenal yang diterima.
+function clean(o) {
+  const s = fresh(); if (!o || typeof o !== 'object') return s;
+  const int = (x, a, b) => Number.isInteger(x) && x >= a && x <= b;
+  if (typeof o.name === 'string') s.name = o.name.trim().slice(0, 24);
+  if (int(o.last, 1, PAGES)) s.last = o.last;
+  if (o.read && typeof o.read === 'object') for (const k of Object.keys(o.read)) if (int(+k, 1, PAGES) && isDate(o.read[k])) s.read[+k] = o.read[k];
+  if (o.days && typeof o.days === 'object') for (const k of Object.keys(o.days).slice(0, 5000)) if (isDate(k) && int(o.days[k], 1, 5000)) s.days[k] = o.days[k];
+  if (o.plan && isDate(o.plan.start) && isDate(o.plan.end) && o.plan.end >= o.plan.start) s.plan = { start: o.plan.start, end: o.plan.end, base: int(o.plan.base, 0, PAGES) ? o.plan.base : 0 };
+  s.salat = o.salat === true; s.dark = o.dark === true; s.auto = o.auto !== false;
+  if (o.remind && typeof o.remind === 'object') { s.remind.on = o.remind.on === true; if (/^([01]\d|2[0-3]):[0-5]\d$/.test(o.remind.time)) s.remind.time = o.remind.time; }
+  if (QARI.some(q => q[0] === o.qari)) s.qari = o.qari; if ([.75, 1.25].includes(o.rate)) s.rate = o.rate;
+  if (Array.isArray(o.khatam)) for (const k of o.khatam.slice(0, 500)) if (k && isDate(k.d)) s.khatam.push({ d: k.d, n: int(k.n, 1, 100000) ? k.n : 1 });
+  if (Array.isArray(o.marks)) s.marks = [...new Set(o.marks.filter(x => int(x, 1, PAGES)))].slice(0, 50);
+  if (isDate(o.roundStart)) s.roundStart = o.roundStart;
+  // penanda ayat: kunci surah:ayat beserta halamannya
+  if (Array.isArray(o.amarks)) for (const m of o.amarks) if (m && isKey(m.k) && int(m.p, 1, PAGES) && s.amarks.length < 50 && !s.amarks.some(x => x.k === m.k)) s.amarks.push({ k: m.k, p: m.p });
+  return s;
+}
+let S; try { S = clean(JSON.parse(localStorage.getItem(KEY))); } catch (e) { S = fresh(); }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Data tidak bisa disimpan di perangkat ini.'); } };
+const V = { tab: 'home', page: S.last, jump: false, khatam: 0, focus: false, ptab: 'maju', jtab: 'kata' };
+
+/* ---------- hitungan ---------- */
+const readCount = () => Object.keys(S.read).length;
+const todayRound = () => { const t = today(); let n = 0; for (const k in S.read) if (S.read[k] === t) n++; return n; };
+const juzOf = p => { let j = 1; for (let i = 0; i < 30; i++) if (JUZ_PAGE[i] <= p) j = i + 1; return j; };
+// Target khatam: jatah hari ini = sisa halaman pada awal hari dibagi sisa hari (termasuk hari ini).
+function planInfo() {
+  const pl = S.plan; if (!pl) return null;
+  const t = today(), total = diffDays(pl.start, pl.end) + 1, late = t > pl.end, left = late ? 1 : diffDays(t, pl.end) + 1;
+  const before = readCount() - todayRound(), quota = Math.ceil((PAGES - before) / left);
+  const elapsed = Math.max(0, Math.min(total, diffDays(pl.start, t))), exp = pl.base + Math.round((PAGES - pl.base) * elapsed / total);
+  return { total, left, late, quota, diff: before - exp, end: pl.end };
+}
+function streak() {
+  let k = today(), n = 0; if (!S.days[k]) k = addDays(k, -1);
+  while (S.days[k]) { n++; k = addDays(k, -1); }
+  return n;
+}
+const last7 = () => { const t = today(), out = []; for (let i = 6; i >= 0; i--) { const k = addDays(t, -i); out.push({ k, n: S.days[k] || 0, h: HARI[new Date(...(([y, m, d]) => [y, m - 1, d])(parts(k))).getDay()] }); } return out; };
+
+/* ---------- menandai halaman ---------- */
+function markRead(p) {
+  if (S.read[p]) return;
+  const t = today(); S.read[p] = t; S.days[t] = (S.days[t] || 0) + 1; if (!S.roundStart) S.roundStart = t;
+  if (readCount() >= PAGES) { // khatam: catat, lalu mulai putaran baru
+    S.khatam.push({ d: t, n: diffDays(S.roundStart, t) + 1 });
+    S.read = {}; S.plan = null; S.roundStart = null; S.last = 1; V.khatam = S.khatam.length; V.tab = 'home'; V.page = 1; stopAudio();
+  } else { let q = p; for (let i = 0; i < PAGES; i++) { q = q % PAGES + 1; if (!S.read[q]) break; } S.last = q; }
+  save();
+}
+function unmark(p) {
+  const d = S.read[p]; if (!d) return;
+  delete S.read[p]; if (S.days[d] > 1) S.days[d]--; else delete S.days[d];
+  S.last = p; save();
+}
+
+/* ---------- data surah (nama Arab dan halaman awal) dari quran.com, disimpan di perangkat ---------- */
+const QAPI = 'https://api.quran.com/api/v4';
+let SUR = null, BIS = '';
+try { const c = JSON.parse(localStorage.getItem(CKEY)); if (c && Array.isArray(c.s) && c.s.length === 114 && typeof c.b === 'string') { SUR = c.s; BIS = c.b; } } catch (e) {}
+async function loadSurahs() {
+  if (SUR) return;
+  try {
+    const [ch, v] = await Promise.all([fetch(`${QAPI}/chapters?language=id`).then(r => r.json()), fetch(`${QAPI}/verses/by_key/1:1?fields=text_uthmani`).then(r => r.json())]);
+    const s = ch.chapters.map(c => ({ ar: String(c.name_arabic), p: c.pages[0] })), b = String(v.verse.text_uthmani || '');
+    if (s.length === 114) { SUR = s; BIS = b; try { localStorage.setItem(CKEY, JSON.stringify({ s, b })); } catch (e) {} if (V.tab !== 'read' || V.jump) render(); }
+  } catch (e) {}
+}
+// Surah di awal halaman: dari isi halaman bila sudah termuat; kalau belum, dari halaman awal tiap surah.
+const surahOfPage = p => {
+  if (pages[p]) return +pages[p].keys[0].split(':')[0];
+  if (!SUR) return 0;
+  for (let i = 0; i < 114; i++) if (SUR[i].p === p) return i + 1;
+  let s = 1; for (let i = 0; i < 114; i++) if (SUR[i].p < p) s = i + 1; return s;
+};
+const where = p => { const s = surahOfPage(p); return `Juz ${juzOf(p)}${s ? ' · ' + NAMES[s - 1] : ''}`; };
+
+/* ---------- halaman mushaf ----------
+   Tata letak Mushaf Madinah 15 baris dari quran.com, digambar dengan fon King Fahd Complex per halaman.
+   Fon berwarna tajwid (COLRv1) dipakai bila peramban mendukung; kalau tidak, fon hitam dengan tata baris yang sama. */
+const COLR = !!(window.CSS && CSS.supports && CSS.supports('font-tech(color-COLRv1)'));
+const QFONT = p => `https://quran.com/fonts/quran/hafs/${COLR ? 'v4/colrv1' : 'v2'}/woff2/p${p}.woff2`;
+const pages = {}, rawPg = {}, failed = {};
+const pageUrl = (p, next) => `${QAPI}/verses/by_page/${p}?words=true&word_fields=code_v2,line_number,page_number,char_type_name&fields=verse_key&per_page=50&page=${next}`;
+const rawPage = p => rawPg[p] || (rawPg[p] = (async () => {
+  const out = []; let next = 1;
+  while (next) {
+    const j = await (await fetch(pageUrl(p, next))).json();
+    out.push(...j.verses); next = j.pagination.next_page;
+  }
+  return out;
+})().catch(e => { delete rawPg[p]; throw e; }));
+async function loadPage(p) {
+  if (pages[p]) return;
+  try {
+    // Daftar ayat per halaman dari sumber bisa meleset di tepi halaman, jadi halaman tetangga ikut diambil
+    // lalu dipilih kata yang memang tercatat di halaman ini.
+    const vs = (await Promise.all([p - 1, p, p + 1].filter(x => x >= 1 && x <= PAGES).map(rawPage))).flat();
+    const lines = {}, seen = {}, keys = []; let max = 0;
+    for (const v of vs) {
+      if (seen[v.verse_key]) continue; seen[v.verse_key] = 1; let here = false;
+      for (const w of v.words) {
+        if (w.page_number !== p) continue; here = true;
+        (lines[w.line_number] = lines[w.line_number] || []).push({ g: w.code_v2, k: v.verse_key });
+        max = Math.max(max, w.line_number);
+      }
+      if (here) keys.push(v.verse_key);
+    }
+    if (!max) throw new Error('kosong');
+    const f = new FontFace('qcf' + p, `url(${QFONT(p)})`); await f.load(); document.fonts.add(f);
+    keys.sort((a, b) => { const [s1, n1] = a.split(':').map(Number), [s2, n2] = b.split(':').map(Number); return s1 - s2 || n1 - n2; });
+    pages[p] = { lines, keys, last: p > 2 ? 15 : max }; delete failed[p];
+  } catch (e) { failed[p] = 1; }
+}
+function pageHtml(p) {
+  const q = pages[p], first = +q.keys[0].split(':')[0];
+  const sur = s => `<div class="ml msur ar">${SUR ? esc(SUR[s - 1].ar) : esc(NAMES[s - 1])}</div>`;
+  const bis = () => BIS ? `<div class="ml mbis ar">${esc(BIS)}</div>` : '';
+  let h = '', gap = 0, lastS = first;
+  for (let ln = 1; ln <= q.last + 1; ln++) {
+    const ws = q.lines[ln];
+    if (!ws && ln <= q.last) { gap++; continue; }
+    if (gap) { // baris tanpa kata = kepala surah dan basmalah; di ujung halaman = kepala surah berikutnya
+      const s = ws ? +ws[0].k.split(':')[0] : lastS + 1, noBis = s === 1 || s === 9;
+      if (ws) h += (gap >= 2 || noBis ? sur(s) : '') + (noBis ? '' : bis());
+      else if (s <= 114) h += sur(s) + (gap >= 2 && !noBis ? bis() : '');
+      gap = 0;
+    }
+    if (ws) {
+      const [ls, ln2] = ws[ws.length - 1].k.split(':').map(Number);
+      const cls = p <= 2 ? 'ctr' : ln2 === AYAT[ls - 1] && !q.lines[ln + 1] ? 'se' : '';
+      h += `<div class="ml q ${cls}" style="font-family:qcf${p}">${ws.map(w => `<span data-k="${esc(w.k)}">${esc(w.g)}</span>`).join('')}</div>`;
+      lastS = ls;
+    }
+  }
+  return `<div class="mushaf"><div class="mhead"><span>Juz ${juzOf(p)}</span><span>${p}</span><span>${esc(NAMES[first - 1])}</span></div><div class="mbody ${p <= 2 ? 'few' : ''}">${h}</div></div>`;
+}
+// Ukuran huruf disesuaikan agar baris terpanjang pas selebar halaman, lalu baris diratakan kiri-kanan.
+function fitMushaf() {
+  const body = $('.mbody'); if (!body) return;
+  const ls = [...body.querySelectorAll('.ml.q')]; if (!ls.length) return;
+  const measure = () => ls.map(l => [...l.children].reduce((t, s) => t + s.getBoundingClientRect().width, 0));
+  ls.forEach(l => l.classList.remove('just')); body.style.fontSize = '20px';
+  const mx = Math.max(...measure()), few = body.classList.contains('few');
+  // Layar mendatar: halaman dibuat selebar layar dan digulir ke bawah, jadi tinggi layar tidak membatasi ukuran huruf.
+  const land = innerWidth > innerHeight; $('.rd').classList.toggle('land', land);
+  let fs = Math.min(20 * (body.clientWidth - 2) / mx, land ? (few ? 44 : 64) : (few ? 30 : 44));
+  const wrap = $('.mwrap'), n = body.children.length, room = wrap.clientHeight - 60;
+  if (!land && room > 0) fs = Math.min(fs, room / (n * (few ? 2.2 : 1.5))); // layar tegak: jangan sampai halaman lebih tinggi dari layar
+  body.style.fontSize = Math.max(12, fs).toFixed(2) + 'px';
+  body.style.lineHeight = few ? '2.1' : land ? '1.85' : '1.5';
+  const ws = measure(), m2 = Math.max(...ws);
+  ls.forEach((l, i) => { if (!l.classList.contains('ctr') && ws[i] >= (l.classList.contains('se') ? .8 : .7) * m2) l.classList.add('just'); });
+}
+
+/* ---------- murotal: memutar ayat-ayat di halaman yang sedang dibuka ---------- */
+const qari = () => QARI.find(q => q[0] === S.qari) || QARI[0];
+const rate = () => [.75, 1.25].includes(S.rate) ? S.rate : 1;
+// open = bilah pemutar tampil; next = halaman yang sedang ditunggu saat lanjut otomatis
+const AU = { el: new Audio(), keys: [], i: 0, on: false, page: 0, open: false, next: 0 };
+AU.el.addEventListener('ended', () => {
+  if (!AU.on) return;
+  if (AU.i + 1 < AU.keys.length) { AU.i++; playKey(); }
+  else if (S.auto && AU.page < PAGES) nextPageAudio();
+  else { stopAudio(); syncPlayer(); toast('Halaman ini selesai dibacakan.'); }
+});
+AU.el.addEventListener('error', () => { if (AU.on) { stopAudio(); syncPlayer(); toast('Suara tidak bisa dimuat. Periksa koneksi internet.'); } });
+const auLabel = () => { const k = AU.keys[AU.i]; if (!k) return ''; const [s, n] = k.split(':'); return `${NAMES[s - 1]} ayat ${n}`; };
+function hlKey(k) { document.querySelectorAll('.ml span.hl').forEach(e => e.classList.remove('hl')); if (k) document.querySelectorAll(`.ml span[data-k="${k}"]`).forEach(e => e.classList.add('hl')); }
+function playKey() {
+  const [s, n] = AU.keys[AU.i].split(':');
+  AU.el.src = `https://everyayah.com/data/${qari()[0]}/${p3(s)}${p3(n)}.mp3`;
+  AU.el.defaultPlaybackRate = AU.el.playbackRate = rate(); // kecepatan kembali ke bawaan tiap berkas baru dimuat
+  AU.el.play().catch(() => {}); hlKey(AU.keys[AU.i]); syncPlayer();
+}
+function stopAudio() { AU.on = false; AU.el.pause(); hlKey(null); }
+function closeAudio() { stopAudio(); AU.open = false; AU.next = 0; }
+// Menyamakan ikon dan keterangan pemutar dengan keadaan suara, tanpa menggambar ulang halaman.
+function syncPlayer() {
+  document.querySelectorAll('[data-a=play]').forEach(b => { b.innerHTML = ico(AU.on && AU.page === V.page ? 'pause' : 'play'); });
+  const lb = $('#plab'); if (lb) lb.textContent = auLabel();
+}
+function toggleAudio() {
+  const pg = pages[V.page]; if (!pg) return;
+  const wasOpen = AU.open && AU.page === V.page;
+  if (AU.on) { AU.on = false; AU.el.pause(); }
+  else {
+    if (AU.page !== V.page) { AU.page = V.page; AU.keys = pg.keys; AU.i = 0; AU.el.removeAttribute('src'); }
+    AU.on = true; AU.open = true;
+    if (AU.el.getAttribute('src') && AU.el.paused && AU.el.currentTime > 0 && !AU.el.ended) { AU.el.playbackRate = rate(); AU.el.play().catch(() => {}); hlKey(AU.keys[AU.i]); } else playKey();
+  }
+  if (wasOpen) syncPlayer(); else render();
+}
+function stepAudio(d) {
+  if (!AU.open || AU.page !== V.page || !AU.keys.length) return;
+  AU.i = Math.max(0, Math.min(AU.keys.length - 1, AU.i + d)); AU.on = true; playKey();
+}
+// Lanjut otomatis: pindah ke halaman berikutnya, tunggu halamannya termuat, lalu teruskan dari ayat pertamanya.
+function nextPageAudio() {
+  const np = AU.page + 1; AU.on = false; AU.next = np; goPage(np, true);
+  loadPage(np).then(() => {
+    if (AU.next !== np) return; AU.next = 0;
+    if (AU.open && V.tab === 'read' && !V.jump && V.page === np && pages[np]) { AU.page = np; AU.keys = pages[np].keys; AU.i = 0; AU.on = true; render(); playKey(); }
+    else { AU.open = false; if (V.tab === 'read' && !V.jump) render(); toast('Suara berhenti karena halaman berikutnya belum bisa dimuat.'); }
+  });
+}
+
+/* ---------- tampilan ---------- */
+let toastT = 0;
+function toast(msg) { let t = $('.toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); } t.textContent = msg; clearTimeout(toastT); toastT = setTimeout(() => t.remove(), Math.max(2600, String(msg).length * 60)); }
+// Menu bawah. Halaman bacaan dibuka dari sampul di Beranda, jadi tidak punya tombol sendiri di sini.
+const nav = () => { const cur = V.tab === 'read' ? (V.jump ? 'cari' : '') : V.tab; return `<nav class="nav">${[['home', 'Beranda', 'home'], ['cari', 'Cari', 'search'], ['plan', 'Target', 'target'], ['me', 'Profil', 'user']].map(([id, nm, ic]) => `<button data-a="tab" data-v="${id}" class="${cur === id ? 'on' : ''}" ${cur === id ? 'aria-current="page"' : ''}>${ico(ic)}${nm}</button>`).join('')}</nav>`; };
+const pct = (a, b) => Math.max(0, Math.min(100, Math.round(100 * a / (b || 1))));
+
+// Halaman depan: gambar sampul mushaf (sampul.webp). Seluruh sampul adalah tombol yang langsung membuka halaman bacaan.
+function viewHome() {
+  const rc = readCount();
+  return `<main class="home">
+    ${V.khatam ? `<div class="cd" style="border-color:var(--gold);text-align:center;padding:10px"><b>Alhamdulillah, khatam ke-${V.khatam}.</b> <span class="mu">Putaran baru dimulai dari halaman 1.</span> <button class="link" data-a="okkhatam">Tutup</button></div>` : ''}
+    <button class="cover" data-a="cont" aria-label="Buka Al-Qur'an, ${rc ? 'lanjutkan dari' : 'mulai dari'} halaman ${S.last}">
+      <span class="cvwrap"><span class="book"><img src="sampul.webp?v=5" alt="" draggable="false"><span class="cv-info">Halaman ${S.last} · ${esc(where(S.last))}${ico('right')}</span></span></span>
+    </button>
+  </main>${nav()}`;
+}
+
+function viewRead() {
+  const p = V.page, pg = pages[p], isRead = !!S.read[p], marked = S.marks.includes(p);
+  if (V.jump) return viewJump();
+  const body = pg ? pageHtml(p) : failed[p] ? `<div class="cd" style="margin:auto;text-align:center"><div>Halaman ${p} tidak bisa dimuat.</div><div class="mu">Periksa koneksi internet. Halaman yang pernah dibuka tetap bisa dibaca tanpa internet.</div><button class="btn sm" style="margin-top:10px" data-a="retry">Coba lagi</button></div>` : `<div class="mu" style="margin:auto">Memuat halaman ${p}…</div>`;
+  const pi = planInfo(), tr = todayRound();
+  return `<header class="hd"><button class="ib" data-a="jump" aria-label="Pilih halaman, juz, atau surah">${ico('list')}</button><span class="ttl">Halaman ${p} · ${esc(where(p))}</span>
+    <button class="ib ${S.dark ? 'on' : ''}" data-a="dark" aria-label="Mode malam" aria-pressed="${S.dark}">${ico('moon')}</button>
+    <button class="ib" data-a="play" aria-label="Putar atau jeda murotal halaman ini">${ico(AU.on && AU.page === p ? 'pause' : 'play')}</button>
+    <button class="ib ${marked ? 'on' : ''}" data-a="mark" aria-label="${marked ? 'Hapus penanda halaman' : 'Tandai halaman ini'}" aria-pressed="${marked}">${ico('mark')}</button></header>
+  <div class="rd"><div class="mwrap" data-a="focus">${body}</div>${pg ? sheetHtml() : ''}
+    ${AU.open && (AU.page === p || AU.next === p) ? `<div class="pl"><button class="ib" data-a="astep" data-v="-1" aria-label="Ayat sebelumnya">${ico('prev')}</button><button class="ib" data-a="play" aria-label="Putar atau jeda">${ico(AU.on ? 'pause' : 'play')}</button><button class="ib" data-a="astep" data-v="1" aria-label="Ayat berikutnya">${ico('next')}</button><span class="ttl" id="plab">${esc(auLabel())}</span><button class="ib" data-a="aclose" aria-label="Tutup pemutar">${ico('x')}</button></div>` : ''}
+    <div class="row mu" style="justify-content:center">${V.free ? `Bacaan lepas · tidak dicatat ke khatam · <button class="link" data-a="freeoff">Catat</button>` : (pi ? `Hari ini ${tr} dari ${pi.quota} halaman` : `Hari ini ${S.days[today()] || 0} halaman`) + (isRead ? ` · sudah dibaca · <button class="link" data-a="unread">Batalkan tanda</button>` : (pg ? ` · <button class="link" data-a="readnow">Tandai dibaca</button>` : ''))}</div></div>${nav()}`;
+}
+// Pencarian surah: huruf kecil tanpa tanda baca, supaya "albaqarah", "al baqarah", dan "Al-Baqarah" sama-sama cocok.
+const plain = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+function filterSurah(q) {
+  const list = $('#slist'); if (!list) return;
+  const k = plain(q), num = /^\d+$/.test(q.trim()) ? q.trim() : ''; let n = 0;
+  for (const b of list.children) { const [no, nm] = b.dataset.n.split(' '), ok = !k || (num ? no === num || no.startsWith(num) : nm.includes(k)); b.hidden = !ok; if (ok) n++; }
+  $('#snone').hidden = n > 0;
+}
+/* Pencarian kata kunci lewat api.alquran.cloud: kata berhuruf Latin dicari di terjemahan Indonesia,
+   kata berhuruf Arab dicari di teks Arab tanpa harakat. Teks hasil ditampilkan apa adanya; kata kunci hanya diberi sorotan. */
+const KMAX = 60, TR_ID = 33;   // 33 = "Indonesian Islamic Affairs Ministry" di quran.com
+// Teks terjemahan dari quran.com bisa memuat penanda catatan kaki (<sup>); penandanya dibuang, kata-katanya tidak diubah.
+function plainTr(html) {
+  if (typeof html !== 'string') return '';
+  const d = new DOMParser().parseFromString(html, 'text/html'); d.querySelectorAll('sup,script,style').forEach(e => e.remove());
+  return (d.body.textContent || '').replace(/\s+/g, ' ').trim();
+}
+function markText(text, q) {
+  const re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'); let out = '', last = 0, m;
+  while ((m = re.exec(text)) && m[0]) { out += esc(text.slice(last, m.index)) + '<mark>' + esc(m[0]) + '</mark>'; last = m.index + m[0].length; }
+  return out + esc(text.slice(last));
+}
+function kresHtml() {
+  const r = V.kres; if (!r) return '<div class="mu" style="margin-top:6px">Mencari di terjemahan Kemenag. Kata berhuruf Arab dicari di teks Arab.</div>';
+  if (r.loading) return `<div class="mu" style="margin-top:8px" role="status">${r.first ? 'Mengunduh terjemahan (sekitar 1,4 MB, sekali saja)…' : 'Mencari…'}</div>`;
+  if (r.err) return `<div class="mu" style="margin-top:8px" role="status">${esc(r.err)}</div>`;
+  const items = r.all.slice(0, r.show), n = r.all.length;
+  return `<div class="mu" style="margin-top:8px" role="status">${n} ayat memuat "${esc(r.q)}"${n > items.length ? `; ${items.length} pertama ditampilkan` : ''}.</div>
+    <div class="klist">${items.map(x => `<button data-a="kgo" data-v="${x.s}:${x.n}"><b>${esc(NAMES[x.s - 1])} ${x.n}</b><span class="${r.ar ? 'ar ktx-ar' : ''}" ${r.ar ? 'dir="rtl" lang="ar"' : ''}>${markText(x.t, r.q)}</span></button>`).join('')}${n > items.length ? `<button data-a="kmore" style="align-items:center;color:var(--green2);font-weight:600">Tampilkan ${Math.min(KMAX, n - items.length)} ayat berikutnya</button>` : ''}</div>`;
+}
+// Seluruh terjemahan Kemenag (6.236 ayat, sekitar 1,4 MB) diunduh sekali dari quran.com, lalu pencarian kata Latin
+// berjalan di perangkat. Service worker menyimpan unduhannya, jadi sesudah itu pencarian bisa dipakai tanpa internet.
+let TRALL = null, trP = null;
+const loadTr = () => trP || (trP = (async () => {
+  const a = (await (await fetch(`${QAPI}/quran/translations/${TR_ID}?fields=verse_key`)).json()).translations;
+  if (!Array.isArray(a) || a.length !== 6236) throw new Error('tidak lengkap');
+  TRALL = a.map(x => { const [s, n] = String(x.verse_key).split(':').map(Number), t = plainTr(x.text); return { s, n, t, l: t.toLowerCase() }; })
+    .filter(x => Number.isInteger(x.s) && x.s >= 1 && x.s <= 114 && Number.isInteger(x.n) && x.n >= 1 && x.n <= AYAT[x.s - 1]);
+  if (TRALL.length !== 6236) { TRALL = null; throw new Error('nomor ayat'); }
+  return TRALL;
+})().catch(e => { trP = null; throw e; }));
+async function keywordSearch(q) {
+  const ar = /[\u0600-\u06FF]/.test(q); V.kq = q; V.kres = { loading: true, first: !ar && !TRALL }; render();
+  let res;
+  try {
+    let all;
+    if (ar) { // kata berhuruf Arab: dicari di teks Arab tanpa harakat lewat alquran.cloud
+      const j = await (await fetch(`https://api.alquran.cloud/v1/search/${encodeURIComponent(q)}/all/quran-simple-clean`)).json();
+      all = j && j.code === 200 && j.data && Array.isArray(j.data.matches) ? j.data.matches.filter(m => m && m.surah && Number.isInteger(m.surah.number) && Number.isInteger(m.numberInSurah) && typeof m.text === 'string').map(m => ({ s: m.surah.number, n: m.numberInSurah, t: m.text })) : [];
+    } else { const k = q.toLowerCase(); all = (await loadTr()).filter(x => x.l.includes(k)); }
+    res = all.length ? { q, ar, all, show: KMAX } : { err: `Tidak ada ayat yang memuat "${q}".` };
+  } catch (e) { res = { err: ar ? 'Pencarian tidak bisa dijalankan. Periksa koneksi internet.' : 'Terjemahan belum bisa diunduh. Periksa koneksi internet, lalu coba lagi.' }; }
+  if (V.kq !== q) return;          // sudah ada pencarian yang lebih baru
+  V.kres = res; if (V.tab === 'read' && V.jump && V.jtab === 'kata') render();
+}
+// Membuka halaman tempat ayat hasil pencarian berada, lalu menyorot ayatnya.
+async function openVerse(key) {
+  toast('Membuka ayat…');
+  try {
+    const j = await (await fetch(`${QAPI}/verses/by_key/${key}?fields=verse_key`)).json(); let p = j.verse.page_number;
+    if (!Number.isInteger(p) || p < 1 || p > PAGES) throw new Error('halaman');
+    await loadPage(p);
+    // nomor halaman dari sumber bisa meleset satu di tepi halaman: periksa tetangganya
+    if (pages[p] && !pages[p].keys.includes(key)) for (const q of [p + 1, p - 1]) if (q >= 1 && q <= PAGES) { await loadPage(q); if (pages[q] && pages[q].keys.includes(key)) { p = q; break; } }
+    V.free = true; goPage(p, false, key);
+  } catch (e) { toast('Ayat tidak bisa dibuka. Periksa koneksi internet.'); }
+}
+// Layar Cari: empat tombol kecil di atas (Kata kunci, Surah, Juz, Penanda) membuka panelnya masing-masing; ketuk lagi untuk menutup.
+// Di bawahnya lompat ke nomor halaman. Panel Kata kunci terbuka lebih dulu.
+function jumpPanel() {
+  if (V.jtab === 'kata') return `<div class="cd"><h3><label for="kq">Kata kunci</label></h3><div class="row"><input type="text" id="kq" value="${esc(V.kq || '')}" placeholder="Misalnya: sabar" maxlength="60" autocomplete="off" inputmode="search"><button class="btn sm" style="width:auto;padding:9px 18px" data-a="ksearch">Cari</button></div>
+      ${kresHtml()}</div>`;
+  if (V.jtab === 'surah') return `<div class="cd"><h3><label for="sq">Surah</label></h3>${SUR ? `<input type="text" id="sq" placeholder="Ketik nama atau nomor surah" autocomplete="off" inputmode="search">
+      <div class="slist" id="slist">${NAMES.map((n, i) => `<button data-a="go" data-v="${SUR[i].p}" data-n="${i + 1} ${plain(n)}"><span>${i + 1}. ${esc(n)}</span><span class="mu">hlm ${SUR[i].p}</span></button>`).join('')}</div><div class="mu" id="snone" hidden>Tidak ada surah yang cocok.</div>` : '<div class="mu">Daftar surah belum termuat. Periksa koneksi internet.</div>'}</div>`;
+  if (V.jtab === 'juz') return `<div class="cd"><h3>Juz</h3><div class="jgrid">${JUZ_PAGE.map((pg, i) => `<button data-a="go" data-v="${pg}" aria-label="Juz ${i + 1}, halaman ${pg}">${i + 1}</button>`).join('')}</div></div>`;
+  if (V.jtab === 'mark') return `<div class="cd"><h3>Penanda ayat</h3>${S.amarks.length ? `<div class="slist" style="margin-top:0">${S.amarks.map(m => `<button data-a="amgo" data-v="${m.k}"><span>${esc(keyName(m.k))}</span><span class="mu">hlm ${m.p}</span></button>`).join('')}</div>` : '<div class="mu">Belum ada. Saat membaca, tekan lama sebuah ayat lalu pilih Tandai.</div>'}</div>
+    <div class="cd"><h3>Penanda halaman</h3>${S.marks.length ? `<div class="slist" style="margin-top:0">${[...S.marks].sort((a, b) => a - b).map(m => { const s = surahOfPage(m); return `<button data-a="go" data-v="${m}"><span>Halaman ${m}${s ? ' · ' + esc(NAMES[s - 1]) : ''}</span><span class="mu">Juz ${juzOf(m)}</span></button>`; }).join('')}</div>` : '<div class="mu">Belum ada. Saat membaca, ketuk ikon pita di pojok kanan atas untuk menyimpan halaman.</div>'}</div>`;
+  return '';
+}
+function viewJump() {
+  return `<header class="hd"><button class="ib" data-a="jump" aria-label="Kembali ke halaman">${ico('back')}</button><span class="ttl">Cari</span></header>
+  <main>
+    <div class="seg four">${[['kata', 'Kata kunci'], ['surah', 'Surah'], ['juz', 'Juz'], ['mark', `Penanda${S.marks.length + S.amarks.length ? ' (' + (S.marks.length + S.amarks.length) + ')' : ''}`]].map(([id, nm]) => `<button data-a="jtab" data-v="${id}" class="${V.jtab === id ? 'on' : ''}" aria-expanded="${V.jtab === id}">${nm}</button>`).join('')}</div>
+    ${jumpPanel()}
+    ${rutinHtml()}
+    <div class="cd"><h3>Nomor halaman</h3><div class="row"><input type="number" id="jpage" inputmode="numeric" min="1" max="${PAGES}" value="${V.page}" aria-label="Nomor halaman 1 sampai ${PAGES}"><button class="btn sm" style="width:auto;padding:9px 18px" data-a="jgo">Buka</button></div></div>
+  </main>${nav()}`;
+}
+
+function viewPlan() {
+  const pi = planInfo(), rc = readCount(), rest = PAGES - rc, cur = S.plan ? diffDays(S.plan.start, S.plan.end) + 1 : 0;
+  const per = d => Math.ceil(rest / d);
+  return `<header class="hd"><button class="ib" data-a="tab" data-v="home" aria-label="Kembali">${ico('back')}</button><span class="ttl">Target khatam</span></header>
+  <main>
+    <div class="cd"><h3>Ingin khatam dalam</h3><div class="grid2">${[30, 60, 90, 120].map(d => `<button class="btn gh sm ${cur === d ? 'on' : ''}" data-a="setplan" data-v="${d}" aria-pressed="${cur === d}">${d} hari<br><span style="font-weight:400;font-size:13px">${per(d)} hlm per hari</span></button>`).join('')}</div>
+      <div style="margin-top:10px"><label class="mu" for="pdate">Atau pilih tanggal khatam</label><div class="row"><input type="date" id="pdate" min="${today()}" value="${S.plan ? S.plan.end : ''}"><button class="btn sm" style="width:auto;padding:9px 18px" data-a="setdate">Pasang</button></div></div></div>
+    ${pi ? `<div class="cd"><div class="mu">Jatah Anda hari ini</div><div class="big">${pi.quota} halaman</div><div class="mu">Sisa ${rest} halaman, ${pi.late ? 'tenggat sudah lewat' : `${pi.left} hari lagi sampai ${tgl(pi.end)}`}. Jatah dihitung ulang setiap hari dari sisa halaman.</div></div>
+      <div class="cd"><div class="row"><div><h3 style="margin:0">Dibagi per waktu salat</h3><div class="mu">Sekitar ${Math.ceil(pi.quota / 5)} halaman tiap selesai salat</div></div><button class="sw ${S.salat ? 'on' : ''}" data-a="salat" role="switch" aria-checked="${S.salat}" aria-label="Bagi jatah per waktu salat"></button></div></div>
+      <button class="link" data-a="noplan">Hapus target</button>`
+    : `<div class="mu">Sisa ${rest} halaman pada putaran ini. Pilih lama waktunya, lalu aplikasi menghitung jatah halaman per hari.</div>`}
+    ${remindCard()}
+  </main>${nav()}`;
+}
+
+function reportText() {
+  const d7 = last7(), pi = planInfo();
+  return [`CATATAN TILAWAH · Teman Tilawah`, S.name ? `Nama: ${S.name}` : null, `Tanggal: ${tgl(today())}`, ``,
+    `Putaran ini: ${readCount()} dari ${PAGES} halaman`, pi ? `Target khatam: ${tgl(pi.end)} (jatah hari ini ${pi.quota} halaman)` : null,
+    `Hari beruntun: ${streak()}`, `7 hari terakhir: ${d7.reduce((t, d) => t + d.n, 0)} halaman (${d7.map(d => `${d.h} ${d.n}`).join(', ')})`,
+    `Khatam: ${S.khatam.length} kali${S.khatam.length ? ', terakhir ' + tgl(S.khatam[S.khatam.length - 1].d) : ''}`, ``,
+    `Catatan: angka di atas ditandai sendiri oleh pembaca di aplikasi.`].filter(x => x !== null).join('\n');
+}
+function logCards() {
+  const d7 = last7(), week = d7.reduce((t, d) => t + d.n, 0), mx = Math.max(1, ...d7.map(d => d.n)), t = today();
+  return `
+    <div class="grid3"><div class="cd"><div class="big">${streak()}</div><div class="mu">hari beruntun</div></div><div class="cd"><div class="big">${week}</div><div class="mu">hlm 7 hari ini</div></div><div class="cd"><div class="big">${S.khatam.length}</div><div class="mu">kali khatam</div></div></div>
+    <div class="cd"><h3>7 hari terakhir</h3><div class="chart" role="img" aria-label="Halaman dibaca per hari: ${d7.map(d => `${d.h} ${d.n}`).join(', ')}">${d7.map(d => `<div class="${d.k === t ? 'td' : ''}"><span>${d.n || ''}</span><b style="height:${Math.round(78 * d.n / mx)}px"></b>${d.h}</div>`).join('')}</div></div>
+    <div class="cd"><h3>Putaran ini</h3><div class="row"><span>${readCount()} dari ${PAGES} halaman</span><span class="mu">${S.roundStart ? 'mulai ' + tgl(S.roundStart) : 'belum dimulai'}</span></div><div class="bar"><i style="width:${pct(readCount(), PAGES)}%"></i></div></div>
+    <div class="cd"><h3>Riwayat khatam</h3>${S.khatam.length ? S.khatam.map((k, i) => `<div class="row"><span>Khatam ke-${i + 1}</span><span class="mu">${tgl(k.d)} · ${k.n} hari</span></div>`).reverse().join('') : '<div class="mu">Belum ada. Khatam tercatat otomatis saat halaman ke-604 ditandai selesai.</div>'}</div>
+  `;
+}
+
+function meSettings() {
+  return `
+    <div class="cd"><h3><label for="pname">Nama</label></h3><div class="row"><input type="text" id="pname" maxlength="24" value="${esc(S.name)}" placeholder="Nama panggilan" autocomplete="off"><button class="btn sm" style="width:auto;padding:9px 18px" data-a="name">Simpan</button></div></div>
+    <div class="cd"><div class="row"><h3 style="margin:0">Mode malam</h3><button class="sw ${S.dark ? 'on' : ''}" data-a="dark" role="switch" aria-checked="${S.dark}" aria-label="Mode malam"></button></div></div>
+    <div class="cd"><h3><label for="qsel">Murotal</label></h3><select id="qsel" data-c="qari">${QARI.map(q => `<option value="${q[0]}" ${q[0] === qari()[0] ? 'selected' : ''}>${esc(q[1])}</option>`).join('')}</select>
+      <div class="seg three" style="margin-top:8px">${[[.75, 'Pelan'], [1, 'Normal'], [1.25, 'Cepat']].map(([v, nm]) => `<button data-a="rate" data-v="${v}" class="${rate() === v ? 'on' : ''}" aria-pressed="${rate() === v}">${nm}</button>`).join('')}</div>
+      <div class="row" style="margin-top:10px"><span>Lanjut otomatis ke halaman berikutnya</span><button class="sw ${S.auto ? 'on' : ''}" data-a="auto" role="switch" aria-checked="${S.auto}" aria-label="Lanjut otomatis ke halaman berikutnya"></button></div></div>
+    ${offCard()}
+    <div class="cd"><h3>Cadangan</h3><div class="mu" style="margin-bottom:10px">Data hanya tersimpan di perangkat ini. Simpan berkas cadangan supaya bisa dipulihkan atau dipindah ke perangkat lain.</div>
+      <div class="grid2"><button class="btn sm" data-a="backup">Cadangkan</button><button class="btn gh sm" data-a="restore">Pulihkan</button></div><input type="file" id="rfile" accept="application/json,.json" hidden></div>
+    <div class="cd"><h3>Hapus data</h3><div class="mu" style="margin-bottom:10px">Menghapus semua catatan bacaan, target, dan riwayat khatam di perangkat ini.</div><button class="btn gh sm" style="border-color:var(--red);color:var(--red)" data-a="wipe">Hapus semua data</button></div>
+    <div class="mu" style="text-align:center">Teman Tilawah versi ${APP_VERSION}<br>Teks dan tata letak mushaf: quran.com · Terjemahan dan pencarian: Kemenag RI lewat quran.com · Pencarian kata Arab: alquran.cloud · Suara: EveryAyah (Mishary Alafasy)<br>Pengembang: BagusAdam</div>
+  `;
+}
+// Profil dua bagian, seperti di Teman Tahfidz: Kemajuan (catatan bacaan) dan Pengaturan.
+function viewMe() {
+  const atur = V.ptab === 'atur';
+  return `<header class="hd"><span class="ttl">Profil</span>${atur ? '' : `<button class="ib" data-a="share" aria-label="Bagikan atau salin catatan bacaan">${ico('share')}</button>`}</header>
+  <main><div class="seg" role="tablist">${[['maju', 'Kemajuan'], ['atur', 'Pengaturan']].map(([id, nm]) => `<button role="tab" data-a="ptab" data-v="${id}" class="${(id === 'atur') === atur ? 'on' : ''}" aria-selected="${(id === 'atur') === atur}">${nm}</button>`).join('')}</div>
+    ${atur ? meSettings() : logCards()}
+  </main>${nav()}`;
+}
+
+function render() {
+  document.body.classList.toggle('dark', S.dark);
+  const v = V.tab === 'read' ? viewRead() : V.tab === 'plan' ? viewPlan() : V.tab === 'me' ? viewMe() : viewHome();
+  const reading = V.tab === 'read' && !V.jump; if (!reading && V.focus) setFocus(false);
+  if (!reading) V.shownPage = null;   // waktu tampil dihitung ulang saat halaman dibuka lagi
+  $('#app').className = (reading ? 'reading' : '') + (reading && V.focus ? ' focus' : '');
+  $('#app').innerHTML = v;
+  syncWake();
+  if (V.tab === 'read' && !V.jump) {
+    const p = V.page;
+    if (pages[p]) { if (V.shownPage !== p) { V.shownPage = p; V.shown = Date.now(); } fitMushaf(); if (AU.on && AU.page === p) hlKey(AU.keys[AU.i]); else if (V.sel) hlKey(V.sel); else if (V.flash) hlKey(V.flash); }
+    else if (!failed[p]) loadPage(p).then(() => { if (V.tab === 'read' && V.page === p) render(); });
+    if (p < PAGES && pages[p]) loadPage(p + 1); // siapkan halaman berikutnya
+  }
+}
+// Mode fokus: hanya halaman mushaf yang tampil. Di peramban yang mendukung, sekaligus masuk layar penuh.
+function setFocus(on) {
+  V.focus = on;
+  try {
+    if (on && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+    else if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  } catch (e) {}
+}
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && V.focus) { V.focus = false; render(); } else if (V.tab === 'read' && !V.jump) fitMushaf(); });
+// Geser untuk pindah halaman. Mushaf dibaca dari kanan ke kiri: geser ke kanan = halaman berikutnya.
+let sw0 = null, swAt = 0;
+document.addEventListener('touchstart', e => { sw0 = e.touches.length === 1 && e.target.closest('.mwrap') ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
+document.addEventListener('touchend', e => {
+  if (!sw0 || V.tab !== 'read' || V.jump) return;
+  const t = e.changedTouches[0], dx = t.clientX - sw0.x, dy = t.clientY - sw0.y; sw0 = null;
+  if (Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx) * .6) return;
+  swAt = Date.now(); turn(dx > 0 ? 1 : -1);
+
+}, { passive: true });
+// Membalik halaman. Maju (dir 1) sekaligus menandai halaman yang ditinggalkan sebagai selesai dibaca; mundur tidak menandai apa pun.
+const MIN_BACA = 20; // detik sebuah halaman harus tampil sebelum dibalik agar dicatat sebagai sudah dibaca
+function turn(dir) {
+  if (V.tab !== 'read' || V.jump) return;
+  const p = V.page;
+  if (dir > 0) {
+    if (V.free) { if (p < PAGES) goPage(p + 1); return; }  // bacaan lepas: pindah saja, tidak menandai
+    if (!pages[p]) return;                       // halaman belum tampil: belum bisa dianggap dibaca
+    const baru = !S.read[p];
+    // Batas waktu baca: halaman yang dibalik sebelum MIN_BACA detik dianggap hanya dilihat-lihat, jadi tidak dicatat.
+    if (baru && (Date.now() - (V.shown || 0)) / 1000 < MIN_BACA) {
+      if (!V.fastHint) { V.fastHint = true; toast(`Halaman yang dibalik sebelum ${MIN_BACA} detik tidak dicatat. Untuk mencatatnya, ketuk "Tandai dibaca".`); }
+      if (p < PAGES) goPage(p + 1);
+      return;
+    }
+    markRead(p);
+    if (V.tab !== 'read') return render();       // khatam: kembali ke sampul
+    if (p < PAGES) goPage(p + 1); else { render(); if (baru) toast('Halaman terakhir ditandai selesai.'); }
+  } else if (p > 1) goPage(p - 1);
+}
+function goPage(p, keepAudio, flash) { p = Math.max(1, Math.min(PAGES, p | 0)); V.flash = flash || null; V.sel = null; V.selTr = null; if (p !== V.page) { if (keepAudio) stopAudio(); else closeAudio(); } V.page = p; V.jump = false; V.tab = 'read'; render(); }
+
+/* ---------- memilih ayat dengan tekan lama ----------
+   Ketukan singkat tetap untuk pindah halaman atau mode fokus. Menahan jari sekitar setengah detik di atas sebuah ayat
+   memilih ayat itu dan membuka menu kecil: putar murotal dari ayat ini, lihat terjemahan, tandai ayat. */
+const keyName = k => { const [s, n] = k.split(':'); return `${NAMES[s - 1]} ${n}`; };
+let lp = null, lpHold = false;
+const lpCancel = () => { if (lp) { clearTimeout(lp.t); lp = null; } };
+document.addEventListener('pointerdown', e => {
+  lpHold = false; lpCancel();
+  const sp = e.target.closest && e.target.closest('.ml span[data-k]');
+  if (!sp || V.tab !== 'read' || V.jump || (e.pointerType === 'mouse' && e.button !== 0)) return;
+  lp = { x: e.clientX, y: e.clientY, t: setTimeout(() => { lp = null; selectAyah(sp.dataset.k, sp); }, 480) };
+});
+document.addEventListener('pointermove', e => { if (lp && Math.hypot(e.clientX - lp.x, e.clientY - lp.y) > 10) lpCancel(); });
+['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, lpCancel));
+document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('.mwrap')) e.preventDefault(); }); // menu bawaan peramban tidak ikut muncul
+function selectAyah(k, sp) {
+  if (!isKey(k)) return;
+  lpHold = true;   // ketukan yang menyusul saat jari diangkat tidak boleh dianggap pindah halaman
+  const w = $('.mwrap').getBoundingClientRect(), r = sp.getBoundingClientRect();
+  V.sel = k; V.selTop = r.top + r.height / 2 > w.top + w.height * .55; V.selTr = null; V.flash = null;
+  try { if (navigator.vibrate) navigator.vibrate(15); } catch (e) {}
+  render();
+}
+function sheetHtml() {
+  const k = V.sel; if (!k) return '';
+  const on = S.amarks.some(m => m.k === k), tr = V.selTr;
+  return `<div class="sheet ${V.selTop ? 'top' : ''}" role="dialog" aria-label="Ayat terpilih: ${esc(keyName(k))}">
+    <div class="row"><b>${esc(keyName(k))}</b><button class="ib" data-a="selx" aria-label="Tutup menu ayat">${ico('x')}</button></div>
+    <div class="seg three"><button data-a="selplay">${ico('play')}Putar</button><button data-a="seltr" class="${tr ? 'on' : ''}" aria-expanded="${!!tr}">${ico('book')}Terjemahan</button><button data-a="selmark" class="${on ? 'on' : ''}" aria-pressed="${on}">${ico('mark')}${on ? 'Ditandai' : 'Tandai'}</button></div>
+    ${tr ? `<div class="tr" role="status">${tr.loading ? 'Memuat terjemahan…' : esc(tr.t)}${tr.t && !tr.err ? '<div class="mu" style="margin-top:4px;font-size:12px">Terjemahan Kemenag RI lewat quran.com</div>' : ''}</div>` : ''}</div>`;
+}
+async function showTr() {
+  const k = V.sel; if (!k) return;
+  if (V.selTr) { V.selTr = null; return render(); }
+  const [s, n] = k.split(':').map(Number), hit = TRALL && TRALL.find(x => x.s === s && x.n === n);
+  if (hit) { V.selTr = { t: hit.t }; return render(); }
+  V.selTr = { loading: true }; render();
+  let res;
+  try { const t = plainTr((await (await fetch(`${QAPI}/quran/translations/${TR_ID}?verse_key=${k}`)).json()).translations[0].text); if (!t) throw new Error('kosong'); res = { t }; }
+  catch (e) { res = { t: 'Terjemahan tidak bisa dimuat. Periksa koneksi internet.', err: true }; }
+  if (V.sel === k && V.selTr) { V.selTr = res; render(); }
+}
+
+/* ---------- bacaan rutin (bacaan lepas) ----------
+   Halaman yang dibuka dari layar Cari dibaca sebagai "bacaan lepas": membalik halamannya tidak menandai apa pun dan tidak
+   menggeser posisi khatam. Hanya bacaan yang dibuka dari sampul yang dicatat ke khatam. */
+const RUTIN = [[18, 293], [36, 440], [56, 534], [67, 562]]; // surah dan halaman awalnya (dipakai bila daftar surah belum termuat)
+const rutinHtml = () => `<div class="cd" style="padding:10px 14px"><div class="mu" style="margin-bottom:6px">Bacaan rutin, tidak dihitung ke khatam</div><div class="chips">${RUTIN.map(([s, p]) => `<button data-a="go" data-v="${SUR ? SUR[s - 1].p : p}">${esc(NAMES[s - 1])}</button>`).join('')}</div></div>`;
+
+/* ---------- layar tetap menyala selama halaman bacaan terbuka ---------- */
+let wake = null, wakeBusy = false;
+async function syncWake() {
+  if (wakeBusy || !navigator.wakeLock) return;
+  const want = V.tab === 'read' && !V.jump && document.visibilityState === 'visible';
+  wakeBusy = true;
+  try {
+    if (want && !wake) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); }
+    else if (!want && wake) { const w = wake; wake = null; await w.release(); }
+  } catch (e) { wake = null; }
+  wakeBusy = false;
+}
+document.addEventListener('visibilitychange', () => { syncWake(); if (document.visibilityState === 'visible') remindCheck(); });
+
+/* ---------- simpan juz untuk dibaca tanpa internet ----------
+   Data tata letak dan fon tiap halaman dimasukkan ke cache yang sama dengan yang dibaca service worker (lihat sw.js),
+   jadi halaman-halaman itu bisa dibuka saat offline. Daftar juz yang sudah disimpan dicatat di perangkat ini saja. */
+const OKEY = 'tilawah:offline', C_DATA = 'tilawah-data-v1', C_FONT = 'tilawah-fonts-v1';
+let OFF = []; try { const a = JSON.parse(localStorage.getItem(OKEY)); if (Array.isArray(a)) OFF = [...new Set(a.filter(x => Number.isInteger(x) && x >= 1 && x <= 30))]; } catch (e) {}
+const updOff = () => { const e = $('#offprog'); if (e && V.off) e.textContent = `Menyimpan juz ${V.off.j}: ${V.off.done} dari ${V.off.total} halaman…`; };
+async function saveJuz(j) {
+  if (V.off || !Number.isInteger(j) || j < 1 || j > 30) return;
+  if (!('caches' in window)) return toast('Peramban ini tidak mendukung penyimpanan untuk offline.');
+  const a = JUZ_PAGE[j - 1], b = (JUZ_PAGE[j] || PAGES + 1) - 1, list = [];
+  for (let p = Math.max(1, a - 1); p <= Math.min(PAGES, b + 1); p++) list.push(p); // halaman tetangga ikut, karena dipakai saat menyusun tepi halaman
+  V.off = { j, done: 0, total: list.length }; render();
+  try {
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+    const cd = await caches.open(C_DATA), cf = await caches.open(C_FONT);
+    const one = async p => {
+      let next = 1;
+      while (next) { const u = pageUrl(p, next); let r = await cd.match(u); if (!r) { r = await fetch(u); if (!r.ok) throw new Error('data'); await cd.put(u, r.clone()); } next = (await r.json()).pagination.next_page; }
+      const fu = QFONT(p); if (!(await cf.match(fu))) { const r = await fetch(fu); if (!r.ok) throw new Error('fon'); await cf.put(fu, r.clone()); }
+      if (V.off) { V.off.done++; updOff(); }
+    };
+    let i = 0; await Promise.all([0, 1, 2].map(async () => { while (i < list.length) await one(list[i++]); }));
+    if (!OFF.includes(j)) OFF.push(j); OFF.sort((x, y) => x - y); try { localStorage.setItem(OKEY, JSON.stringify(OFF)); } catch (e) {}
+    V.off = null; render(); toast(`Juz ${j} tersimpan untuk dibaca tanpa internet.`);
+  } catch (e) { V.off = null; render(); toast('Penyimpanan terhenti. Periksa koneksi internet, lalu coba lagi.'); }
+}
+async function clearOffline() {
+  if (!('caches' in window) || !confirm('Hapus semua halaman yang tersimpan untuk offline? Halaman bisa disimpan lagi kapan saja.')) return;
+  try { await caches.delete(C_DATA); await caches.delete(C_FONT); } catch (e) {}
+  OFF = []; try { localStorage.removeItem(OKEY); } catch (e) {} render(); toast('Simpanan offline dihapus.');
+}
+function offCard() {
+  const sw = navigator.serviceWorker && navigator.serviceWorker.controller, next = [...Array(30).keys()].map(i => i + 1).find(j => !OFF.includes(j)) || 1;
+  return `<div class="cd"><h3><label for="offsel">Baca tanpa internet</label></h3><div class="mu" style="margin-bottom:8px">Simpan satu juz ke perangkat (sekitar 20 halaman, beberapa MB) supaya bisa dibaca tanpa internet. Murotal tetap perlu internet.</div>
+      <div class="row"><select id="offsel" ${V.off ? 'disabled' : ''}>${JUZ_PAGE.map((_, i) => `<option value="${i + 1}" ${i + 1 === next ? 'selected' : ''}>Juz ${i + 1}${OFF.includes(i + 1) ? ' (tersimpan)' : ''}</option>`).join('')}</select><button class="btn sm" style="width:auto;padding:9px 18px;white-space:nowrap" data-a="offsave" ${V.off ? 'disabled' : ''}>Simpan</button></div>
+      <div class="mu" id="offprog" style="margin-top:8px" role="status">${V.off ? `Menyimpan juz ${V.off.j}: ${V.off.done} dari ${V.off.total} halaman…` : OFF.length ? `Tersimpan: juz ${OFF.join(', ')}.` : 'Belum ada juz yang disimpan.'}</div>
+      ${sw ? '' : '<div class="mu" style="margin-top:6px">Catatan: membaca tanpa internet baru berfungsi bila aplikasi dibuka dari alamat https atau sudah dipasang di ponsel.</div>'}
+      ${OFF.length && !V.off ? '<button class="link" data-a="offclear" style="margin-top:4px">Hapus semua simpanan</button>' : ''}</div>`;
+}
+
+/* ---------- pengingat harian ----------
+   Tanpa server, pengingat hanya bisa muncul selama aplikasi terbuka atau masih berjalan di latar belakang.
+   Sekali sehari, bila sampai jamnya jatah hari itu belum terpenuhi. */
+const RKEY = 'tilawah:remind';
+async function notify(title, body) {
+  try {
+    if ('Notification' in window && Notification.permission === 'granted') {
+      const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(), opt = { body, icon: 'icons/icon-192.png', tag: 'tilawah' };
+      if (reg && reg.showNotification) await reg.showNotification(title, opt); else new Notification(title, opt);
+      return;
+    }
+  } catch (e) {}
+  toast(title + '. ' + body);
+}
+function remindCheck() {
+  const r = S.remind; if (!r.on) return;
+  const now = new Date(), hm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0'), t = today();
+  if (hm < r.time) return;
+  let last = ''; try { last = localStorage.getItem(RKEY) || ''; } catch (e) {}
+  if (last === t) return;
+  const pi = planInfo(), done = pi ? todayRound() : (S.days[t] || 0), need = pi ? pi.quota : 1;
+  if (done >= need) return;
+  try { localStorage.setItem(RKEY, t); } catch (e) {}
+  notify('Waktunya tilawah', pi ? `Jatah hari ini baru ${done} dari ${pi.quota} halaman. Lanjutkan dari halaman ${S.last}.` : `Hari ini belum membaca. Lanjutkan dari halaman ${S.last}.`);
+}
+setInterval(remindCheck, 60000); setTimeout(remindCheck, 4000);
+function remindCard() {
+  const r = S.remind;
+  return `<div class="cd"><div class="row"><h3 style="margin:0">Pengingat harian</h3><button class="sw ${r.on ? 'on' : ''}" data-a="remind" role="switch" aria-checked="${r.on}" aria-label="Pengingat harian"></button></div>
+      <div class="row" style="margin-top:8px"><label for="rtime">Jam pengingat</label><input type="time" id="rtime" data-c="rtime" value="${r.time}" style="width:auto"></div>
+      <div class="mu" style="margin-top:6px">Muncul sekali sehari bila sampai jam itu ${S.plan ? 'jatah hari ini belum terpenuhi' : 'Anda belum membaca'}. Hanya berfungsi selama aplikasi terbuka atau masih berjalan di latar belakang.</div></div>`;
+}
+
+/* ---------- aksi ---------- */
+const A = {
+  tab: el => { const v = el.dataset.v; if (v === 'cari') { V.tab = 'read'; V.jump = true; } else { V.tab = v; V.jump = false; } closeAudio(); render(); },
+  cont: () => {
+    V.free = false; goPage(S.last);
+    // petunjuk sekali saja: cara membalik halaman dan bahwa geser maju menandai halaman
+    try { if (!localStorage.getItem('tilawah:hint')) { localStorage.setItem('tilawah:hint', '1'); toast('Ketuk sisi kiri atau geser ke kanan untuk halaman berikutnya. Halaman yang tampil 20 detik atau lebih dicatat sebagai sudah dibaca.'); } } catch (e) {}
+  },
+  go: el => { V.free = true; goPage(+el.dataset.v); },   // semua lompatan dari layar Cari = bacaan lepas
+  freeoff: () => { V.free = false; render(); toast('Bacaan ini sekarang dicatat ke khatam.'); },
+  retry: () => { delete failed[V.page]; render(); },
+  unread: () => { unmark(V.page); render(); },
+  readnow: () => { const p = V.page; if (!pages[p] || V.free) return; markRead(p); render(); if (V.tab === 'read') toast('Halaman ' + p + ' ditandai sudah dibaca.'); },
+  play: () => { V.flash = null; V.sel = null; toggleAudio(); },
+  offsave: () => saveJuz(+(($('#offsel') || {}).value)),
+  offclear: () => clearOffline(),
+  remind: async () => {
+    if (S.remind.on) { S.remind.on = false; save(); render(); return toast('Pengingat dimatikan.'); }
+    let izin = 'Notification' in window ? Notification.permission : 'denied';
+    if (izin === 'default') { try { izin = await Notification.requestPermission(); } catch (e) { izin = 'denied'; } }
+    S.remind.on = true; save(); render();
+    toast(izin === 'granted' ? `Pengingat aktif pukul ${S.remind.time}.` : 'Pengingat aktif, tetapi izin notifikasi tidak ada: pesannya hanya muncul di dalam aplikasi.');
+  },
+  selx: () => { V.sel = null; V.selTr = null; render(); },
+  seltr: () => showTr(),
+  selplay: () => { const k = V.sel, pg = pages[V.page], i = pg ? pg.keys.indexOf(k) : -1; if (i < 0) return; V.sel = null; V.selTr = null; AU.page = V.page; AU.keys = pg.keys; AU.i = i; AU.on = true; AU.open = true; render(); playKey(); },
+  selmark: () => { const k = V.sel; if (!k) return; const i = S.amarks.findIndex(m => m.k === k); if (i >= 0) S.amarks.splice(i, 1); else { if (S.amarks.length >= 50) return toast('Penanda ayat sudah 50. Hapus salah satu dulu.'); S.amarks.push({ k, p: V.page }); } save(); render(); toast(i >= 0 ? 'Penanda ayat dihapus' : keyName(k) + ' ditandai'); },
+  amgo: el => { const m = S.amarks.find(x => x.k === el.dataset.v); if (m) { V.free = true; goPage(m.p, false, m.k); } },
+  ksearch: () => { const q = (($('#kq') || {}).value || '').replace(/[^\p{L}\p{M}\p{N}\s'-]/gu, ' ').replace(/\s+/g, ' ').trim(); if (q.length < 3) return toast('Ketik kata kunci minimal 3 huruf.'); keywordSearch(q); },
+  kmore: () => { const r = V.kres; if (r && r.all) { const m = $('main'), y = m ? m.scrollTop : 0, k = $('.klist'), ky = k ? k.scrollTop : 0; r.show += KMAX; render(); if ($('main')) $('main').scrollTop = y; if ($('.klist')) $('.klist').scrollTop = ky; } },
+  kgo: el => { if (/^\d{1,3}:\d{1,3}$/.test(el.dataset.v)) openVerse(el.dataset.v); },
+  astep: el => stepAudio(+el.dataset.v),
+  aclose: () => { closeAudio(); render(); },
+  rate: el => { const r = +el.dataset.v; S.rate = [.75, 1.25].includes(r) ? r : 1; AU.el.playbackRate = rate(); save(); render(); },
+  auto: () => { S.auto = !S.auto; save(); render(); },
+  // Ketukan di halaman mushaf: seperempat kiri = halaman berikutnya, seperempat kanan = halaman sebelumnya
+  // (arah baca mushaf), bagian tengah = masuk atau keluar mode fokus.
+  focus: (el, e) => {
+    if (lpHold) { lpHold = false; return; }                 // ketukan penutup dari tekan lama
+    if (V.sel) { V.sel = null; V.selTr = null; return render(); } // menu ayat terbuka: ketukan di halaman menutupnya
+    if (Date.now() - swAt < 500 || !pages[V.page]) return; // ketukan sisa dari gerakan geser diabaikan
+    if (e && typeof e.clientX === 'number' && e.detail !== 0) { const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / (r.width || 1); if (x < .25) return turn(1); if (x > .75) return turn(-1); }
+    setFocus(!V.focus); render();
+    if (V.focus) toast('Mode fokus. Ketuk bagian tengah untuk keluar.');
+  },
+  mark: () => { const p = V.page, i = S.marks.indexOf(p); if (i >= 0) S.marks.splice(i, 1); else { if (S.marks.length >= 50) return toast('Penanda sudah 50. Hapus salah satu dulu.'); S.marks.push(p); } save(); render(); toast(i >= 0 ? 'Penanda dihapus' : `Halaman ${p} ditandai`); },
+  jump: () => { V.jump = !V.jump; render(); },
+  jtab: el => { const v = el.dataset.v; V.jtab = V.jtab === v ? null : v; render(); const f = V.jtab === 'surah' ? $('#sq') : V.jtab === 'kata' ? $('#kq') : null; if (f) f.focus(); },
+  jgo: () => { const n = +($('#jpage') || {}).value; if (!Number.isInteger(n) || n < 1 || n > PAGES) return toast(`Isi nomor halaman 1 sampai ${PAGES}.`); V.free = true; goPage(n); },
+  setplan: el => { const d = +el.dataset.v, t = today(); S.plan = { start: t, end: addDays(t, d - 1), base: readCount() - todayRound() }; save(); render(); toast(`Target khatam ${d} hari dipasang`); },
+  setdate: () => { const v = ($('#pdate') || {}).value, t = today(); if (!isDate(v) || v < t) return toast('Pilih tanggal hari ini atau sesudahnya.'); S.plan = { start: t, end: v, base: readCount() - todayRound() }; save(); render(); toast(`Target khatam ${tgl(v)} dipasang`); },
+  noplan: () => { S.plan = null; save(); render(); },
+  salat: () => { S.salat = !S.salat; save(); render(); },
+  okkhatam: () => { V.khatam = 0; render(); },
+  dark: () => { S.dark = !S.dark; save(); render(); },
+  ptab: el => { V.ptab = el.dataset.v === 'atur' ? 'atur' : 'maju'; render(); },
+  name: () => { S.name = (($('#pname') || {}).value || '').trim().slice(0, 24); save(); render(); toast('Nama disimpan'); },
+  share: async () => {
+    const text = reportText();
+    try { if (navigator.share) { await navigator.share({ title: 'Catatan tilawah', text }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(text); toast('Catatan disalin. Tempel di pesan.'); } catch (e) { toast('Tidak bisa menyalin di perangkat ini.'); }
+  },
+  backup: () => {
+    const blob = new Blob([JSON.stringify({ app: 'teman-tilawah', v: 1, saved: today(), data: S })], { type: 'application/json' }), a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = `teman-tilawah-${today()}.json`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    toast('Berkas cadangan dibuat');
+  },
+  restore: () => { const f = $('#rfile'); if (f) { f.value = ''; f.click(); } },
+  wipe: () => { if (!confirm('Hapus semua catatan bacaan, target, dan riwayat khatam? Tindakan ini tidak bisa dibatalkan.')) return; S = fresh(); save(); V.page = 1; V.khatam = 0; stopAudio(); render(); toast('Semua data dihapus'); },
+};
+document.addEventListener('click', e => { const el = e.target.closest('[data-a]'); if (el && !el.disabled && A[el.dataset.a]) A[el.dataset.a](el, e); });
+document.addEventListener('change', async e => {
+  const el = e.target;
+  if (el.dataset.c === 'rtime') { if (/^([01]\d|2[0-3]):[0-5]\d$/.test(el.value)) { S.remind.time = el.value; save(); try { localStorage.removeItem(RKEY); } catch (err) {} toast('Jam pengingat: ' + el.value); } return; }
+  if (el.dataset.c === 'qari') { if (QARI.some(q => q[0] === el.value)) { S.qari = el.value; save(); closeAudio(); toast('Qari diganti: ' + qari()[1]); } return; }
+  if (el.id === 'rfile' && el.files[0]) {
+    try {
+      const f = el.files[0]; if (f.size > 2e6) throw new Error('besar');
+      const o = JSON.parse(await f.text()); if (!o || o.app !== 'teman-tilawah' || !o.data) throw new Error('bukan');
+      if (!confirm('Ganti data di perangkat ini dengan isi berkas cadangan?')) return;
+      S = clean(o.data); save(); V.page = S.last; V.khatam = 0; stopAudio(); render(); toast('Data dipulihkan');
+    } catch (err) { toast('Berkas ini bukan cadangan Teman Tilawah yang sah.'); }
+  }
+});
+document.addEventListener('input', e => { if (e.target.id === 'sq') filterSurah(e.target.value); });
+document.addEventListener('keydown', e => {
+  // di komputer: panah kiri = halaman berikutnya, panah kanan = halaman sebelumnya (arah baca mushaf)
+  if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) { turn(e.key === 'ArrowLeft' ? 1 : -1); return; } if (e.key === 'Enter' && e.target.id === 'jpage') A.jgo(); if (e.key === 'Enter' && e.target.id === 'kq') A.ksearch(); if (e.key === 'Enter' && e.target.id === 'pname') A.name(); });
+let rsT = 0; addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { if (V.tab === 'read' && !V.jump) fitMushaf(); }, 150); });
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+render(); loadSurahs();
+</script>
+</body>
+</html>
