@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Pagar pengaman: halaman hanya boleh memuat kode dan data dari alamat yang memang dipakai aplikasi ini. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com https://quran.com; img-src 'self' data: blob:; media-src 'self' blob: https://everyayah.com; connect-src 'self' blob: https://api.alquran.cloud https://api.quran.com https://quran.com https://everyayah.com https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data: https://quran.com; img-src 'self' data: blob:; media-src 'self' blob: https://everyayah.com; connect-src 'self' blob: https://api.quran.com https://quran.com https://everyayah.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="theme-color" content="#0b3d2e">
 <title>Teman Tilawah — Baca Al-Qur'an setiap hari</title>
 <link rel="manifest" href="manifest.json">
@@ -13,9 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Teman Tilawah">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=El+Messiri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="fonts/fonts.css" rel="stylesheet">
 <style>
 :root{--bg:#f7f1e1;--card:#fffdf6;--ink:#16271f;--mute:#5b6a60;--line:#d9cfa9;--green:#0b3d2e;--green2:#14573f;--gold:#c9a227;--gold-l:#f3e3a6;--on:#f4ecd6;--track:#e4dab8;--red:#a32d2d}
 body.dark{--bg:#06140f;--card:#0d241b;--ink:#ece6d2;--mute:#9db0a3;--line:#24483a;--green:#0b3d2e;--green2:#2f8f68;--track:#1c3a2e;--gold-l:#5a4a12;--red:#f09595}
@@ -159,8 +157,8 @@ mark{background:var(--gold-l);color:inherit;border-radius:3px;padding:0 1px}
 /* ============ Teman Tilawah ============
    Aplikasi membaca Al-Qur'an per halaman mushaf (604 halaman) dengan catatan bacaan, target khatam, dan riwayat khatam.
    Semua data tersimpan di perangkat (localStorage); tidak ada server. */
-const APP_VERSION = '3.9 (pratinjau)';
-const KEY = 'tilawah:v1', CKEY = 'tilawah:surah';
+const APP_VERSION = '4.1 (pratinjau)';
+const KEY = 'tilawah:v1';
 const PAGES = 604;
 const NAMES = ("Al-Fatihah,Al-Baqarah,Ali 'Imran,An-Nisa',Al-Ma'idah,Al-An'am,Al-A'raf,Al-Anfal,At-Taubah,Yunus,Hud,Yusuf,Ar-Ra'd,Ibrahim,Al-Hijr,An-Nahl,Al-Isra',Al-Kahf,Maryam,Taha,Al-Anbiya',Al-Hajj,Al-Mu'minun,An-Nur,Al-Furqan,Asy-Syu'ara',An-Naml,Al-Qasas,Al-'Ankabut,Ar-Rum,Luqman,As-Sajdah,Al-Ahzab,Saba',Fatir,Yasin,As-Saffat,Sad,Az-Zumar,Gafir,Fussilat,Asy-Syura,Az-Zukhruf,Ad-Dukhan,Al-Jasiyah,Al-Ahqaf,Muhammad,Al-Fath,Al-Hujurat,Qaf,Az-Zariyat,At-Tur,An-Najm,Al-Qamar,Ar-Rahman,Al-Waqi'ah,Al-Hadid,Al-Mujadalah,Al-Hasyr,Al-Mumtahanah,As-Saff,Al-Jumu'ah,Al-Munafiqun,At-Tagabun,At-Talaq,At-Tahrim,Al-Mulk,Al-Qalam,Al-Haqqah,Al-Ma'arij,Nuh,Al-Jinn,Al-Muzzammil,Al-Muddassir,Al-Qiyamah,Al-Insan,Al-Mursalat,An-Naba',An-Nazi'at,'Abasa,At-Takwir,Al-Infitar,Al-Mutaffifin,Al-Insyiqaq,Al-Buruj,At-Tariq,Al-A'la,Al-Gasyiyah,Al-Fajr,Al-Balad,Asy-Syams,Al-Lail,Ad-Duha,Asy-Syarh,At-Tin,Al-'Alaq,Al-Qadr,Al-Bayyinah,Az-Zalzalah,Al-'Adiyat,Al-Qari'ah,At-Takasur,Al-'Asr,Al-Humazah,Al-Fil,Quraisy,Al-Ma'un,Al-Kausar,Al-Kafirun,An-Nasr,Al-Lahab,Al-Ikhlas,Al-Falaq,An-Nas").split(',');
 const AYAT = [7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6];
@@ -254,16 +252,20 @@ function unmark(p) {
 
 /* ---------- data surah (nama Arab dan halaman awal) dari quran.com, disimpan di perangkat ---------- */
 const QAPI = 'https://api.quran.com/api/v4';
-let SUR = null, BIS = '';
-try { const c = JSON.parse(localStorage.getItem(CKEY)); if (c && Array.isArray(c.s) && c.s.length === 114 && typeof c.b === 'string') { SUR = c.s; BIS = c.b; } } catch (e) {}
-async function loadSurahs() {
-  if (SUR) return;
-  try {
-    const [ch, v] = await Promise.all([fetch(`${QAPI}/chapters?language=id`).then(r => r.json()), fetch(`${QAPI}/verses/by_key/1:1?fields=text_uthmani`).then(r => r.json())]);
-    const s = ch.chapters.map(c => ({ ar: String(c.name_arabic), p: c.pages[0] })), b = String(v.verse.text_uthmani || '');
-    if (s.length === 114) { SUR = s; BIS = b; try { localStorage.setItem(CKEY, JSON.stringify({ s, b })); } catch (e) {} if (V.tab !== 'read' || V.jump) render(); }
-  } catch (e) {}
-}
+// Nama Arab tiap surah dan halaman awalnya (pembagian 604 halaman), serta teks basmalah. Sumber: api.alquran.cloud
+// (metadata dan teks Tanzil). Ditanam di sini supaya daftar surah tidak bergantung pada jaringan.
+const SUR_AR = ["سُورَةُ ٱلْفَاتِحَةِ", "سُورَةُ البَقَرَةِ", "سُورَةُ آلِ عِمۡرَانَ", "سُورَةُ النِّسَاءِ", "سُورَةُ المَائـِدَةِ", "سُورَةُ الأَنۡعَامِ", "سُورَةُ الأَعۡرَافِ", "سُورَةُ الأَنفَالِ", "سُورَةُ التَّوۡبَةِ", "سُورَةُ يُونُسَ", "سُورَةُ هُودٍ", "سُورَةُ يُوسُفَ", "سُورَةُ الرَّعۡدِ", "سُورَةُ إِبۡرَاهِيمَ", "سُورَةُ الحِجۡرِ", "سُورَةُ النَّحۡلِ", "سُورَةُ الإِسۡرَاءِ", "سُورَةُ الكَهۡفِ", "سُورَةُ مَرۡيَمَ", "سُورَةُ طه", "سُورَةُ الأَنبِيَاءِ", "سُورَةُ الحَجِّ", "سُورَةُ المُؤۡمِنُونَ", "سُورَةُ النُّورِ", "سُورَةُ الفُرۡقَانِ", "سُورَةُ الشُّعَرَاءِ", "سُورَةُ النَّمۡلِ", "سُورَةُ القَصَصِ", "سُورَةُ العَنكَبُوتِ", "سُورَةُ الرُّومِ", "سُورَةُ لُقۡمَانَ", "سُورَةُ السَّجۡدَةِ", "سُورَةُ الأَحۡزَابِ", "سُورَةُ سَبَإٍ", "سُورَةُ فَاطِرٍ", "سُورَةُ يسٓ", "سُورَةُ الصَّافَّاتِ", "سُورَةُ صٓ", "سُورَةُ الزُّمَرِ", "سُورَةُ غَافِرٍ", "سُورَةُ فُصِّلَتۡ", "سُورَةُ الشُّورَىٰ", "سُورَةُ الزُّخۡرُفِ", "سُورَةُ الدُّخَانِ", "سُورَةُ الجَاثِيَةِ", "سُورَةُ الأَحۡقَافِ", "سُورَةُ مُحَمَّدٍ", "سُورَةُ الفَتۡحِ", "سُورَةُ الحُجُرَاتِ", "سُورَةُ قٓ", "سُورَةُ الذَّارِيَاتِ", "سُورَةُ الطُّورِ", "سُورَةُ النَّجۡمِ", "سُورَةُ القَمَرِ", "سُورَةُ الرَّحۡمَٰن", "سُورَةُ الوَاقِعَةِ", "سُورَةُ الحَدِيدِ", "سُورَةُ المُجَادلَةِ", "سُورَةُ الحَشۡرِ", "سُورَةُ المُمۡتَحنَةِ", "سُورَةُ الصَّفِّ", "سُورَةُ الجُمُعَةِ", "سُورَةُ المُنَافِقُونَ", "سُورَةُ التَّغَابُنِ", "سُورَةُ الطَّلَاقِ", "سُورَةُ التَّحۡرِيمِ", "سُورَةُ المُلۡكِ", "سُورَةُ القَلَمِ", "سُورَةُ الحَاقَّةِ", "سُورَةُ المَعَارِجِ", "سُورَةُ نُوحٍ", "سُورَةُ الجِنِّ", "سُورَةُ المُزَّمِّلِ", "سُورَةُ المُدَّثِّرِ", "سُورَةُ القِيَامَةِ", "سُورَةُ الإِنسَانِ", "سُورَةُ المُرۡسَلَاتِ", "سُورَةُ النَّبَإِ", "سُورَةُ النَّازِعَاتِ", "سُورَةُ عَبَسَ", "سُورَةُ التَّكۡوِيرِ", "سُورَةُ الانفِطَارِ", "سُورَةُ المُطَفِّفِينَ", "سُورَةُ الانشِقَاقِ", "سُورَةُ البُرُوجِ", "سُورَةُ الطَّارِقِ", "سُورَةُ الأَعۡلَىٰ", "سُورَةُ الغَاشِيَةِ", "سُورَةُ الفَجۡرِ", "سُورَةُ البَلَدِ", "سُورَةُ الشَّمۡسِ", "سُورَةُ اللَّيۡلِ", "سُورَةُ الضُّحَىٰ", "سُورَةُ الشَّرۡحِ", "سُورَةُ التِّينِ", "سُورَةُ العَلَقِ", "سُورَةُ القَدۡرِ", "سُورَةُ البَيِّنَةِ", "سُورَةُ الزَّلۡزَلَةِ", "سُورَةُ العَادِيَاتِ", "سُورَةُ القَارِعَةِ", "سُورَةُ التَّكَاثُرِ", "سُورَةُ العَصۡرِ", "سُورَةُ الهُمَزَةِ", "سُورَةُ الفِيلِ", "سُورَةُ قُرَيۡشٍ", "سُورَةُ المَاعُونِ", "سُورَةُ الكَوۡثَرِ", "سُورَةُ الكَافِرُونَ", "سُورَةُ النَّصۡرِ", "سُورَةُ المَسَدِ", "سُورَةُ الإِخۡلَاصِ", "سُورَةُ الفَلَقِ", "سُورَةُ النَّاسِ"];
+const SUR_PAGE = [1, 2, 50, 77, 106, 128, 151, 177, 187, 208, 221, 235, 249, 255, 262, 267, 282, 293, 305, 312, 322, 332, 342, 350, 359, 367, 377, 385, 396, 404, 411, 415, 418, 428, 434, 440, 446, 453, 458, 467, 477, 483, 489, 496, 499, 502, 507, 511, 515, 518, 520, 523, 526, 528, 531, 534, 537, 542, 545, 549, 551, 553, 554, 556, 558, 560, 562, 564, 566, 568, 570, 572, 574, 575, 577, 578, 580, 582, 583, 585, 586, 587, 587, 589, 590, 591, 591, 592, 593, 594, 595, 595, 596, 596, 597, 597, 598, 598, 599, 599, 600, 600, 601, 601, 601, 602, 602, 602, 603, 603, 603, 604, 604, 604];
+const BIS = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ";
+const SUR = SUR_AR.map((ar, i) => ({ ar, p: SUR_PAGE[i] }));
+// Teks Arab tanpa harakat untuk pencarian: berkas data/quran-simple-clean.txt, dimuat sekali saat pertama dipakai.
+let ARALL = null, arP = null;
+const loadAr = () => arP || (arP = (async () => {
+  const txt = await (await fetch('data/quran-simple-clean.txt')).text(), out = [];
+  for (const ln of txt.split('\n')) { if (!ln || ln[0] === '#') continue; const i = ln.indexOf('|'), j = ln.indexOf('|', i + 1), s = +ln.slice(0, i), n = +ln.slice(i + 1, j); if (i > 0 && j > i && isKey(s + ':' + n)) out.push({ s, n, t: ln.slice(j + 1) }); }
+  if (out.length !== 6236) throw new Error('tidak lengkap');
+  return ARALL = out;
+})().catch(e => { arP = null; throw e; }));
 // Surah di awal halaman: dari isi halaman bila sudah termuat; kalau belum, dari halaman awal tiap surah.
 const surahOfPage = p => {
   if (pages[p]) return +pages[p].keys[0].split(':')[0];
@@ -456,7 +458,7 @@ function filterSurah(q) {
   for (const b of list.children) { const [no, nm] = b.dataset.n.split(' '), ok = !k || (num ? no === num || no.startsWith(num) : nm.includes(k)); b.hidden = !ok; if (ok) n++; }
   $('#snone').hidden = n > 0;
 }
-/* Pencarian kata kunci lewat api.alquran.cloud: kata berhuruf Latin dicari di terjemahan Indonesia,
+/* Pencarian kata kunci, dijalankan di perangkat: kata berhuruf Latin dicari di terjemahan Indonesia,
    kata berhuruf Arab dicari di teks Arab tanpa harakat. Teks hasil ditampilkan apa adanya; kata kunci hanya diberi sorotan. */
 const KMAX = 60, TR_ID = 33;   // 33 = "Indonesian Islamic Affairs Ministry" di quran.com
 // Teks terjemahan dari quran.com bisa memuat penanda catatan kaki (<sup>); penandanya dibuang, kata-katanya tidak diubah.
@@ -494,12 +496,11 @@ async function keywordSearch(q) {
   let res;
   try {
     let all;
-    if (ar) { // kata berhuruf Arab: dicari di teks Arab tanpa harakat lewat alquran.cloud
-      const j = await (await fetch(`https://api.alquran.cloud/v1/search/${encodeURIComponent(q)}/all/quran-simple-clean`)).json();
-      all = j && j.code === 200 && j.data && Array.isArray(j.data.matches) ? j.data.matches.filter(m => m && m.surah && Number.isInteger(m.surah.number) && Number.isInteger(m.numberInSurah) && typeof m.text === 'string').map(m => ({ s: m.surah.number, n: m.numberInSurah, t: m.text })) : [];
+    if (ar) { // kata berhuruf Arab: dicari di teks Arab tanpa harakat (Tanzil) yang disimpan bersama aplikasi
+      all = (await loadAr()).filter(x => x.t.includes(q));
     } else { const k = q.toLowerCase(); all = (await loadTr()).filter(x => x.l.includes(k)); }
     res = all.length ? { q, ar, all, show: KMAX } : { err: `Tidak ada ayat yang memuat "${q}".` };
-  } catch (e) { res = { err: ar ? 'Pencarian tidak bisa dijalankan. Periksa koneksi internet.' : 'Terjemahan belum bisa diunduh. Periksa koneksi internet, lalu coba lagi.' }; }
+  } catch (e) { res = { err: ar ? 'Teks pencarian belum bisa dimuat. Periksa koneksi internet, lalu coba lagi.' : 'Terjemahan belum bisa diunduh. Periksa koneksi internet, lalu coba lagi.' }; }
   if (V.kq !== q) return;          // sudah ada pencarian yang lebih baru
   V.kres = res; if (V.tab === 'read' && V.jump && V.jtab === 'kata') render();
 }
@@ -582,7 +583,7 @@ function meSettings() {
     <div class="cd"><h3>Cadangan</h3><div class="mu" style="margin-bottom:10px">Data hanya tersimpan di perangkat ini. Simpan berkas cadangan supaya bisa dipulihkan atau dipindah ke perangkat lain.</div>
       <div class="grid2"><button class="btn sm" data-a="backup">Cadangkan</button><button class="btn gh sm" data-a="restore">Pulihkan</button></div><input type="file" id="rfile" accept="application/json,.json" hidden></div>
     <div class="cd"><h3>Hapus data</h3><div class="mu" style="margin-bottom:10px">Menghapus semua catatan bacaan, target, dan riwayat khatam di perangkat ini.</div><button class="btn gh sm" style="border-color:var(--red);color:var(--red)" data-a="wipe">Hapus semua data</button></div>
-    <div class="mu" style="text-align:center">Teman Tilawah versi ${APP_VERSION}<br>Teks dan tata letak mushaf: quran.com · Terjemahan dan pencarian: Kemenag RI lewat quran.com · Pencarian kata Arab: alquran.cloud · Suara: EveryAyah (Mishary Alafasy)<br>Pengembang: BagusAdam</div>
+    <div class="mu" style="text-align:center">Teman Tilawah versi ${APP_VERSION}<br>Teks, tata letak, dan fon halaman mushaf: Quran Foundation (quran.com) · Terjemahan: Kemenag RI lewat Quran Foundation · Teks Arab untuk pencarian, nama surah, dan basmalah: Tanzil Project (<a href="https://tanzil.net" target="_blank" rel="noopener" style="color:inherit">tanzil.net</a>) lewat alquran.cloud · Suara: EveryAyah · Fon: El Messiri dan Amiri Quran (SIL Open Font License)<br>Pengembang: BagusAdam</div>
   `;
 }
 // Profil tiga bagian: Kemajuan (catatan bacaan), Pengaturan, dan Panduan singkat.
@@ -814,7 +815,9 @@ document.addEventListener('visibilitychange', () => { syncWake(); if (document.v
    Data tata letak dan fon tiap halaman dimasukkan ke cache yang sama dengan yang dibaca service worker (lihat sw.js),
    jadi halaman-halaman itu bisa dibuka saat offline. Daftar juz yang sudah disimpan dicatat di perangkat ini saja. */
 const OKEY = 'tilawah:offline', C_DATA = 'tilawah-data-v1', C_FONT = 'tilawah-fonts-v1';
-let OFF = []; try { const a = JSON.parse(localStorage.getItem(OKEY)); if (Array.isArray(a)) OFF = [...new Set(a.filter(x => Number.isInteger(x) && x >= 1 && x <= 30))]; } catch (e) {}
+// OFFT: juz yang tersimpan beserta waktu simpan atau pembaruan terakhirnya (milidetik). Format lama (daftar nomor juz) dibaca sebagai waktu 0.
+let OFFT = {}; try { const a = JSON.parse(localStorage.getItem(OKEY)), ok = j => Number.isInteger(j) && j >= 1 && j <= 30; if (Array.isArray(a)) a.filter(ok).forEach(j => { OFFT[j] = 0; }); else if (a && a.t && typeof a.t === 'object') for (const k of Object.keys(a.t)) if (ok(+k) && Number.isFinite(a.t[k])) OFFT[+k] = a.t[k]; } catch (e) {}
+let OFF = Object.keys(OFFT).map(Number).sort((x, y) => x - y);
 const MB_JUZ = 2.6;                        // ukuran satu juz (data + fon), hasil ukur juz 30; dipakai untuk perkiraan
 V.offSel = [];                              // juz yang sedang dipilih untuk disimpan
 const offText = () => { const o = V.off; return o ? `Menyimpan juz ${o.j} (${o.idx + 1} dari ${o.list.length}): ${o.done} dari ${o.total} halaman…` : ''; };
@@ -827,20 +830,52 @@ function updOffSel() {
   if (btn) btn.disabled = !n;
   if (all) all.textContent = n && n === 30 - OFF.length ? 'Kosongkan pilihan' : 'Pilih semua';
 }
-// Menyimpan satu juz: data tata letak dan fon tiap halamannya (plus satu halaman tetangga di tiap ujung).
-async function saveJuzPages(j, cd, cf) {
-  const a = JUZ_PAGE[j - 1], b = (JUZ_PAGE[j] || PAGES + 1) - 1, list = [];
+/* Menyimpan satu juz: data tata letak dan fon tiap halamannya (plus satu halaman tetangga di tiap ujung).
+   Data dari quran.com diberi cap waktu (kepala "x-disimpan"). Data yang capnya lebih dari 7 hari diunduh ulang, sesuai
+   ketentuan Quran Foundation; bila unduhan ulang gagal, salinan lama tetap dipakai. Bila service worker aktif, dialah yang
+   menyimpan dan memberi cap (lihat sw.js), jadi di sini cukup meminta datanya. */
+const WEEK = 7 * 864e5;
+const stampAge = r => r ? Date.now() - (+r.headers.get('x-disimpan') || 0) : Infinity;
+async function stamped(r) { const h = new Headers(r.headers); h.set('x-disimpan', String(Date.now())); return new Response(await r.clone().blob(), { status: r.status, statusText: r.statusText, headers: h }); }
+async function saveJuzPages(j, cd, cf, prog) {
+  const a = JUZ_PAGE[j - 1], b = (JUZ_PAGE[j] || PAGES + 1) - 1, list = [], viaSW = !!(navigator.serviceWorker && navigator.serviceWorker.controller);
   for (let p = Math.max(1, a - 1); p <= Math.min(PAGES, b + 1); p++) list.push(p);
-  V.off.j = j; V.off.done = 0; V.off.total = list.length; updOff();
+  prog.j = j; prog.done = 0; prog.total = list.length; updOff();
+  let segar = true;                        // apakah semua data halaman juz ini berumur kurang dari 7 hari
   const one = async p => {
-    if (V.off.stop) throw new Error('berhenti');
+    if (prog.stop) throw new Error('berhenti');
     let next = 1;
-    while (next) { const u = pageUrl(p, next); let r = await cd.match(u); if (!r) { r = await fetch(u); if (!r.ok) throw new Error('data'); await cd.put(u, r.clone()); } next = (await r.json()).pagination.next_page; }
+    while (next) {
+      const u = pageUrl(p, next); let r = await cd.match(u);
+      if (stampAge(r) > WEEK) {
+        try { const n = await fetch(u); if (!n.ok) throw new Error('data'); if (!viaSW) await cd.put(u, await stamped(n)); r = await cd.match(u) || n; }
+        catch (e) { if (!r) throw e; }      // gagal memperbarui: pakai salinan lama
+      }
+      if (stampAge(r) > WEEK) segar = false;
+      next = (await r.clone().json()).pagination.next_page;
+    }
     const fu = QFONT(p); if (!(await cf.match(fu))) { const r = await fetch(fu); if (!r.ok) throw new Error('fon'); await cf.put(fu, r.clone()); }
-    V.off.done++; updOff();
+    prog.done++; updOff();
   };
   let i = 0; await Promise.all([0, 1, 2].map(async () => { while (i < list.length) await one(list[i++]); }));
+  return segar;
 }
+const saveOff = () => { try { localStorage.setItem(OKEY, JSON.stringify({ t: OFFT })); } catch (e) {} };
+// Pembaruan otomatis: juz tersimpan yang umurnya lebih dari 7 hari diunduh ulang diam-diam saat ada internet.
+let refBusy = false, refAt = 0;
+async function refreshOffline() {
+  if (refBusy || V.off || !navigator.onLine || !('caches' in window) || Date.now() - refAt < 6e5) return;
+  const basi = OFF.filter(j => Date.now() - (OFFT[j] || 0) > WEEK); if (!basi.length) return;
+  refBusy = true; refAt = Date.now();
+  try {
+    const cd = await caches.open(C_DATA), cf = await caches.open(C_FONT);
+    for (const j of basi) { if (V.off) break; if (await saveJuzPages(j, cd, cf, {})) { OFFT[j] = Date.now(); saveOff(); } else break; }
+  } catch (e) {}
+  refBusy = false;
+  if (V.tab === 'me' && V.ptab === 'atur' && !V.off) redraw();
+}
+addEventListener('online', refreshOffline); setTimeout(refreshOffline, 6000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshOffline(); });
 async function saveMany(juzList) {
   const list = [...new Set(juzList)].filter(j => Number.isInteger(j) && j >= 1 && j <= 30 && !OFF.includes(j)).sort((x, y) => x - y);
   if (V.off || !list.length) return;
@@ -851,9 +886,8 @@ async function saveMany(juzList) {
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
     const cd = await caches.open(C_DATA), cf = await caches.open(C_FONT);
     for (let k = 0; k < list.length; k++) {
-      V.off.idx = k; await saveJuzPages(list[k], cd, cf);
-      OFF.push(list[k]); OFF.sort((x, y) => x - y); saved++;
-      try { localStorage.setItem(OKEY, JSON.stringify(OFF)); } catch (e) {}
+      V.off.idx = k; await saveJuzPages(list[k], cd, cf, V.off);
+      OFF.push(list[k]); OFF.sort((x, y) => x - y); OFFT[list[k]] = Date.now(); saved++; saveOff();
     }
   } catch (e) { why = e && e.message === 'berhenti' ? 'stop' : 'galat'; }
   V.off = null; redraw();
@@ -864,7 +898,7 @@ function redraw() { const m = $('main'), y = m ? m.scrollTop : 0; render(); cons
 async function clearOffline() {
   if (!('caches' in window) || V.off || !confirm('Hapus semua halaman yang tersimpan untuk offline? Halaman bisa disimpan lagi kapan saja.')) return;
   try { await caches.delete(C_DATA); await caches.delete(C_FONT); } catch (e) {}
-  OFF = []; V.offSel = []; try { localStorage.removeItem(OKEY); } catch (e) {} redraw(); toast('Simpanan offline dihapus.');
+  OFF = []; OFFT = {}; V.offSel = []; try { localStorage.removeItem(OKEY); } catch (e) {} redraw(); toast('Simpanan offline dihapus.');
 }
 function offCard() {
   const sw = navigator.serviceWorker && navigator.serviceWorker.controller, n = V.offSel.length, busy = !!V.off;
@@ -873,7 +907,7 @@ function offCard() {
       ${busy ? `<div class="mu" id="offprog" style="margin-top:10px" role="status">${offText()}</div><button class="btn gh sm" style="margin-top:8px" data-a="offstop">Hentikan</button>`
     : `<div class="mu" id="offsum" style="margin-top:10px" role="status">${n ? `${n} juz dipilih, sekitar ${Math.round(n * MB_JUZ)} MB.` : 'Ketuk juz yang ingin disimpan.'}</div>
       <div class="grid2" style="margin-top:8px"><button class="btn gh sm" data-a="offall" ${OFF.length === 30 ? 'disabled' : ''}>${n && n === 30 - OFF.length ? 'Kosongkan pilihan' : 'Pilih semua'}</button><button class="btn sm" data-a="offsave" ${n ? '' : 'disabled'}>Simpan</button></div>`}
-      <div class="mu" style="margin-top:8px">${OFF.length === 30 ? 'Semua juz sudah tersimpan.' : OFF.length ? `Sudah tersimpan: ${OFF.length} juz (angka bergaris emas).` : 'Belum ada juz yang disimpan.'}</div>
+      <div class="mu" style="margin-top:8px">${OFF.length === 30 ? 'Semua juz sudah tersimpan.' : OFF.length ? `Sudah tersimpan: ${OFF.length} juz (angka bergaris emas).` : 'Belum ada juz yang disimpan.'} Simpanan diperbarui otomatis tiap 7 hari saat ada internet.</div>
       ${sw ? '' : '<div class="mu" style="margin-top:6px">Catatan: membaca tanpa internet baru berfungsi bila aplikasi dibuka dari alamat https atau sudah dipasang di ponsel.</div>'}
       ${OFF.length && !busy ? '<button class="link" data-a="offclear" style="margin-top:4px">Hapus semua simpanan</button>' : ''}</div>`;
 }
@@ -1012,7 +1046,7 @@ document.addEventListener('keydown', e => {
   if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) { turn(e.key === 'ArrowLeft' ? 1 : -1); return; } if (e.key === 'Enter' && e.target.id === 'jpage') A.jgo(); if (e.key === 'Enter' && e.target.id === 'kq') A.ksearch(); if (e.key === 'Enter' && e.target.id === 'pname') A.name(); if (e.key === 'Enter' && e.target.id === 'obname') A.obstart(); });
 let rsT = 0; addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { if (V.tab === 'read' && !V.jump) fitMushaf(); }, 150); });
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
-render(); loadSurahs();
+render();
 </script>
 </body>
 </html>
