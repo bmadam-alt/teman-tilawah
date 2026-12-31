@@ -67,8 +67,10 @@ input[type=text],input[type=search],input[type=number],input[type=date],input[ty
 .rd{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;padding:8px 10px 10px;gap:8px}
 .mwrap{flex:1;min-height:0;display:flex;flex-direction:column;overflow:auto}
 .mushaf{background:#fffdf3;color:#16271f;border:3px double #a8861c;outline:2px solid #14573f;outline-offset:-8px;border-radius:12px;padding:14px 14px 10px;flex:1;display:flex;flex-direction:column;min-height:0}
-/* mode gelap: halaman mushaf ikut gelap. Warna dibalik lalu ronanya diputar kembali, supaya warna tajwid tetap dikenali. */
-body.dark .mushaf{filter:invert(1) hue-rotate(180deg)}
+/* mode malam: halaman mushaf gelap tanpa warna tajwid, supaya tidak menyilaukan. Warna dibalik lalu dilunturkan;
+   huruf yang tadinya berwarna diterangkan agar hampir sama putihnya, lalu semuanya diberi rona krem hangat di latar abu gelap. */
+body.dark .mushaf{filter:invert(1) grayscale(1) brightness(1.6) contrast(.86) sepia(.4) brightness(.9)}
+body.dark .ml span.hl{background-image:linear-gradient(#e0e0e0,#e0e0e0)}
 .mhead{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:600;margin-bottom:4px;direction:ltr}
 .mhead span{background:#fff;border:1.5px solid #14573f;border-radius:99px;padding:0 10px;color:#143d22;white-space:nowrap}
 .mbody{flex:1;display:flex;flex-direction:column;justify-content:space-between;min-height:0}
@@ -135,7 +137,7 @@ mark{background:var(--gold-l);color:inherit;border-radius:3px;padding:0 1px}
 /* ============ Teman Tilawah ============
    Aplikasi membaca Al-Qur'an per halaman mushaf (604 halaman) dengan catatan bacaan, target khatam, dan riwayat khatam.
    Semua data tersimpan di perangkat (localStorage); tidak ada server. */
-const APP_VERSION = '3.2 (pratinjau)';
+const APP_VERSION = '3.3 (pratinjau)';
 const KEY = 'tilawah:v1', CKEY = 'tilawah:surah';
 const PAGES = 604;
 const NAMES = ("Al-Fatihah,Al-Baqarah,Ali 'Imran,An-Nisa',Al-Ma'idah,Al-An'am,Al-A'raf,Al-Anfal,At-Taubah,Yunus,Hud,Yusuf,Ar-Ra'd,Ibrahim,Al-Hijr,An-Nahl,Al-Isra',Al-Kahf,Maryam,Taha,Al-Anbiya',Al-Hajj,Al-Mu'minun,An-Nur,Al-Furqan,Asy-Syu'ara',An-Naml,Al-Qasas,Al-'Ankabut,Ar-Rum,Luqman,As-Sajdah,Al-Ahzab,Saba',Fatir,Yasin,As-Saffat,Sad,Az-Zumar,Gafir,Fussilat,Asy-Syura,Az-Zukhruf,Ad-Dukhan,Al-Jasiyah,Al-Ahqaf,Muhammad,Al-Fath,Al-Hujurat,Qaf,Az-Zariyat,At-Tur,An-Najm,Al-Qamar,Ar-Rahman,Al-Waqi'ah,Al-Hadid,Al-Mujadalah,Al-Hasyr,Al-Mumtahanah,As-Saff,Al-Jumu'ah,Al-Munafiqun,At-Tagabun,At-Talaq,At-Tahrim,Al-Mulk,Al-Qalam,Al-Haqqah,Al-Ma'arij,Nuh,Al-Jinn,Al-Muzzammil,Al-Muddassir,Al-Qiyamah,Al-Insan,Al-Mursalat,An-Naba',An-Nazi'at,'Abasa,At-Takwir,Al-Infitar,Al-Mutaffifin,Al-Insyiqaq,Al-Buruj,At-Tariq,Al-A'la,Al-Gasyiyah,Al-Fajr,Al-Balad,Asy-Syams,Al-Lail,Ad-Duha,Asy-Syarh,At-Tin,Al-'Alaq,Al-Qadr,Al-Bayyinah,Az-Zalzalah,Al-'Adiyat,Al-Qari'ah,At-Takasur,Al-'Asr,Al-Humazah,Al-Fil,Quraisy,Al-Ma'un,Al-Kausar,Al-Kafirun,An-Nasr,Al-Lahab,Al-Ikhlas,Al-Falaq,An-Nas").split(',');
