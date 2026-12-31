@@ -91,6 +91,9 @@ body.dark .mushaf{filter:invert(1) hue-rotate(180deg)}
 .sheet .tr{margin-top:8px;font-size:14px;max-height:28vh;overflow-y:auto}
 .jgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
 .jgrid button{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 0;font-weight:500}
+.jgrid button.on{background:var(--green);border-color:var(--green);color:var(--on);font-weight:600}
+.jgrid button.saved{border:2px solid var(--gold);color:var(--mute);padding:8px 0}
+.jgrid button:disabled:not(.saved){opacity:.5}
 .done{background:var(--gold-l);color:var(--ink);border-color:var(--gold)}
 /* mode fokus: hanya halaman mushaf. mode mendatar: halaman selebar layar, digulir ke bawah */
 #app.reading{max-width:1000px}
@@ -107,7 +110,7 @@ body.dark .mushaf{filter:invert(1) hue-rotate(180deg)}
 .cover:active .book{transform:scale(.985)}
 .book img{width:100%;height:100%;object-fit:cover;display:block;-webkit-user-drag:none;user-select:none}
 .book::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(270deg,rgba(0,0,0,.32) 0,rgba(0,0,0,0) 4.5%),linear-gradient(108deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,0) 30%,rgba(255,255,255,0) 70%,rgba(0,0,0,.2) 100%)}
-.cv-info{position:absolute;left:50%;bottom:7.2%;transform:translateX(-50%);z-index:1;display:inline-flex;align-items:center;gap:6px;max-width:82%;padding:8px 10px 8px 16px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid rgba(240,217,138,.35);font-size:14.5px;font-weight:500;white-space:nowrap}
+.cv-info{flex:none;display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:8px 10px 8px 16px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid rgba(240,217,138,.35);font-size:14.5px;font-weight:500;white-space:nowrap}
 .cv-info svg.i{width:18px;height:18px}
 @media (orientation:landscape) and (max-height:560px){.cover{flex-direction:row;gap:28px}.cvwrap{flex:0 0 auto;width:auto;height:100%;aspect-ratio:2/3}}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:none}
@@ -132,7 +135,7 @@ mark{background:var(--gold-l);color:inherit;border-radius:3px;padding:0 1px}
 /* ============ Teman Tilawah ============
    Aplikasi membaca Al-Qur'an per halaman mushaf (604 halaman) dengan catatan bacaan, target khatam, dan riwayat khatam.
    Semua data tersimpan di perangkat (localStorage); tidak ada server. */
-const APP_VERSION = '2.8 (pratinjau)';
+const APP_VERSION = '3.1 (pratinjau)';
 const KEY = 'tilawah:v1', CKEY = 'tilawah:surah';
 const PAGES = 604;
 const NAMES = ("Al-Fatihah,Al-Baqarah,Ali 'Imran,An-Nisa',Al-Ma'idah,Al-An'am,Al-A'raf,Al-Anfal,At-Taubah,Yunus,Hud,Yusuf,Ar-Ra'd,Ibrahim,Al-Hijr,An-Nahl,Al-Isra',Al-Kahf,Maryam,Taha,Al-Anbiya',Al-Hajj,Al-Mu'minun,An-Nur,Al-Furqan,Asy-Syu'ara',An-Naml,Al-Qasas,Al-'Ankabut,Ar-Rum,Luqman,As-Sajdah,Al-Ahzab,Saba',Fatir,Yasin,As-Saffat,Sad,Az-Zumar,Gafir,Fussilat,Asy-Syura,Az-Zukhruf,Ad-Dukhan,Al-Jasiyah,Al-Ahqaf,Muhammad,Al-Fath,Al-Hujurat,Qaf,Az-Zariyat,At-Tur,An-Najm,Al-Qamar,Ar-Rahman,Al-Waqi'ah,Al-Hadid,Al-Mujadalah,Al-Hasyr,Al-Mumtahanah,As-Saff,Al-Jumu'ah,Al-Munafiqun,At-Tagabun,At-Talaq,At-Tahrim,Al-Mulk,Al-Qalam,Al-Haqqah,Al-Ma'arij,Nuh,Al-Jinn,Al-Muzzammil,Al-Muddassir,Al-Qiyamah,Al-Insan,Al-Mursalat,An-Naba',An-Nazi'at,'Abasa,At-Takwir,Al-Infitar,Al-Mutaffifin,Al-Insyiqaq,Al-Buruj,At-Tariq,Al-A'la,Al-Gasyiyah,Al-Fajr,Al-Balad,Asy-Syams,Al-Lail,Ad-Duha,Asy-Syarh,At-Tin,Al-'Alaq,Al-Qadr,Al-Bayyinah,Az-Zalzalah,Al-'Adiyat,Al-Qari'ah,At-Takasur,Al-'Asr,Al-Humazah,Al-Fil,Quraisy,Al-Ma'un,Al-Kausar,Al-Kafirun,An-Nasr,Al-Lahab,Al-Ikhlas,Al-Falaq,An-Nas").split(',');
@@ -389,7 +392,8 @@ function viewHome() {
   return `<main class="home">
     ${V.khatam ? `<div class="cd" style="border-color:var(--gold);text-align:center;padding:10px"><b>Alhamdulillah, khatam ke-${V.khatam}.</b> <span class="mu">Putaran baru dimulai dari halaman 1.</span> <button class="link" data-a="okkhatam">Tutup</button></div>` : ''}
     <button class="cover" data-a="cont" aria-label="Buka Al-Qur'an, ${rc ? 'lanjutkan dari' : 'mulai dari'} halaman ${S.last}">
-      <span class="cvwrap"><span class="book"><img src="sampul.webp?v=5" alt="" draggable="false"><span class="cv-info">Halaman ${S.last} · ${esc(where(S.last))}${ico('right')}</span></span></span>
+      <span class="cvwrap"><span class="book"><img src="sampul.webp?v=6" alt="" draggable="false"></span></span>
+      <span class="cv-info">Halaman ${S.last} · ${esc(where(S.last))}${ico('right')}</span>
     </button>
   </main>${nav()}`;
 }
@@ -670,39 +674,67 @@ document.addEventListener('visibilitychange', () => { syncWake(); if (document.v
    jadi halaman-halaman itu bisa dibuka saat offline. Daftar juz yang sudah disimpan dicatat di perangkat ini saja. */
 const OKEY = 'tilawah:offline', C_DATA = 'tilawah-data-v1', C_FONT = 'tilawah-fonts-v1';
 let OFF = []; try { const a = JSON.parse(localStorage.getItem(OKEY)); if (Array.isArray(a)) OFF = [...new Set(a.filter(x => Number.isInteger(x) && x >= 1 && x <= 30))]; } catch (e) {}
-const updOff = () => { const e = $('#offprog'); if (e && V.off) e.textContent = `Menyimpan juz ${V.off.j}: ${V.off.done} dari ${V.off.total} halaman…`; };
-async function saveJuz(j) {
-  if (V.off || !Number.isInteger(j) || j < 1 || j > 30) return;
-  if (!('caches' in window)) return toast('Peramban ini tidak mendukung penyimpanan untuk offline.');
+const MB_JUZ = 2.6;                        // ukuran satu juz (data + fon), hasil ukur juz 30; dipakai untuk perkiraan
+V.offSel = [];                              // juz yang sedang dipilih untuk disimpan
+const offText = () => { const o = V.off; return o ? `Menyimpan juz ${o.j} (${o.idx + 1} dari ${o.list.length}): ${o.done} dari ${o.total} halaman…` : ''; };
+const updOff = () => { const e = $('#offprog'); if (e && V.off) e.textContent = offText(); };
+// Ringkasan pilihan dan keadaan tombol Simpan diperbarui di tempat, supaya layar tidak tergulir ke atas tiap kali sebuah juz diketuk.
+function updOffSel() {
+  const n = V.offSel.length, sum = $('#offsum'), btn = $('[data-a=offsave]'), all = $('[data-a=offall]');
+  document.querySelectorAll('[data-a=offpick]').forEach(b => { const on = V.offSel.includes(+b.dataset.v); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  if (sum) sum.textContent = n ? `${n} juz dipilih, sekitar ${Math.round(n * MB_JUZ)} MB.` : 'Ketuk juz yang ingin disimpan.';
+  if (btn) btn.disabled = !n;
+  if (all) all.textContent = n && n === 30 - OFF.length ? 'Kosongkan pilihan' : 'Pilih semua';
+}
+// Menyimpan satu juz: data tata letak dan fon tiap halamannya (plus satu halaman tetangga di tiap ujung).
+async function saveJuzPages(j, cd, cf) {
   const a = JUZ_PAGE[j - 1], b = (JUZ_PAGE[j] || PAGES + 1) - 1, list = [];
-  for (let p = Math.max(1, a - 1); p <= Math.min(PAGES, b + 1); p++) list.push(p); // halaman tetangga ikut, karena dipakai saat menyusun tepi halaman
-  V.off = { j, done: 0, total: list.length }; render();
+  for (let p = Math.max(1, a - 1); p <= Math.min(PAGES, b + 1); p++) list.push(p);
+  V.off.j = j; V.off.done = 0; V.off.total = list.length; updOff();
+  const one = async p => {
+    if (V.off.stop) throw new Error('berhenti');
+    let next = 1;
+    while (next) { const u = pageUrl(p, next); let r = await cd.match(u); if (!r) { r = await fetch(u); if (!r.ok) throw new Error('data'); await cd.put(u, r.clone()); } next = (await r.json()).pagination.next_page; }
+    const fu = QFONT(p); if (!(await cf.match(fu))) { const r = await fetch(fu); if (!r.ok) throw new Error('fon'); await cf.put(fu, r.clone()); }
+    V.off.done++; updOff();
+  };
+  let i = 0; await Promise.all([0, 1, 2].map(async () => { while (i < list.length) await one(list[i++]); }));
+}
+async function saveMany(juzList) {
+  const list = [...new Set(juzList)].filter(j => Number.isInteger(j) && j >= 1 && j <= 30 && !OFF.includes(j)).sort((x, y) => x - y);
+  if (V.off || !list.length) return;
+  if (!('caches' in window)) return toast('Peramban ini tidak mendukung penyimpanan untuk offline.');
+  V.off = { list, idx: 0, j: list[0], done: 0, total: 0, stop: false }; V.offSel = []; redraw();
+  let saved = 0, why = '';
   try {
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
     const cd = await caches.open(C_DATA), cf = await caches.open(C_FONT);
-    const one = async p => {
-      let next = 1;
-      while (next) { const u = pageUrl(p, next); let r = await cd.match(u); if (!r) { r = await fetch(u); if (!r.ok) throw new Error('data'); await cd.put(u, r.clone()); } next = (await r.json()).pagination.next_page; }
-      const fu = QFONT(p); if (!(await cf.match(fu))) { const r = await fetch(fu); if (!r.ok) throw new Error('fon'); await cf.put(fu, r.clone()); }
-      if (V.off) { V.off.done++; updOff(); }
-    };
-    let i = 0; await Promise.all([0, 1, 2].map(async () => { while (i < list.length) await one(list[i++]); }));
-    if (!OFF.includes(j)) OFF.push(j); OFF.sort((x, y) => x - y); try { localStorage.setItem(OKEY, JSON.stringify(OFF)); } catch (e) {}
-    V.off = null; render(); toast(`Juz ${j} tersimpan untuk dibaca tanpa internet.`);
-  } catch (e) { V.off = null; render(); toast('Penyimpanan terhenti. Periksa koneksi internet, lalu coba lagi.'); }
+    for (let k = 0; k < list.length; k++) {
+      V.off.idx = k; await saveJuzPages(list[k], cd, cf);
+      OFF.push(list[k]); OFF.sort((x, y) => x - y); saved++;
+      try { localStorage.setItem(OKEY, JSON.stringify(OFF)); } catch (e) {}
+    }
+  } catch (e) { why = e && e.message === 'berhenti' ? 'stop' : 'galat'; }
+  V.off = null; redraw();
+  toast(why === 'stop' ? `Dihentikan. ${saved} juz sudah tersimpan.` : why ? `Penyimpanan terhenti setelah ${saved} juz. Periksa koneksi internet, lalu coba lagi.` : saved === 1 ? `Juz ${list[0]} tersimpan untuk dibaca tanpa internet.` : `${saved} juz tersimpan untuk dibaca tanpa internet.`);
 }
+// Menggambar ulang tanpa mengubah posisi gulir (dipakai saat kartu ini berubah keadaan).
+function redraw() { const m = $('main'), y = m ? m.scrollTop : 0; render(); const n = $('main'); if (n) n.scrollTop = y; }
 async function clearOffline() {
-  if (!('caches' in window) || !confirm('Hapus semua halaman yang tersimpan untuk offline? Halaman bisa disimpan lagi kapan saja.')) return;
+  if (!('caches' in window) || V.off || !confirm('Hapus semua halaman yang tersimpan untuk offline? Halaman bisa disimpan lagi kapan saja.')) return;
   try { await caches.delete(C_DATA); await caches.delete(C_FONT); } catch (e) {}
-  OFF = []; try { localStorage.removeItem(OKEY); } catch (e) {} render(); toast('Simpanan offline dihapus.');
+  OFF = []; V.offSel = []; try { localStorage.removeItem(OKEY); } catch (e) {} redraw(); toast('Simpanan offline dihapus.');
 }
 function offCard() {
-  const sw = navigator.serviceWorker && navigator.serviceWorker.controller, next = [...Array(30).keys()].map(i => i + 1).find(j => !OFF.includes(j)) || 1;
-  return `<div class="cd"><h3><label for="offsel">Baca tanpa internet</label></h3><div class="mu" style="margin-bottom:8px">Simpan satu juz ke perangkat (sekitar 20 halaman, beberapa MB) supaya bisa dibaca tanpa internet. Murotal tetap perlu internet.</div>
-      <div class="row"><select id="offsel" ${V.off ? 'disabled' : ''}>${JUZ_PAGE.map((_, i) => `<option value="${i + 1}" ${i + 1 === next ? 'selected' : ''}>Juz ${i + 1}${OFF.includes(i + 1) ? ' (tersimpan)' : ''}</option>`).join('')}</select><button class="btn sm" style="width:auto;padding:9px 18px;white-space:nowrap" data-a="offsave" ${V.off ? 'disabled' : ''}>Simpan</button></div>
-      <div class="mu" id="offprog" style="margin-top:8px" role="status">${V.off ? `Menyimpan juz ${V.off.j}: ${V.off.done} dari ${V.off.total} halaman…` : OFF.length ? `Tersimpan: juz ${OFF.join(', ')}.` : 'Belum ada juz yang disimpan.'}</div>
+  const sw = navigator.serviceWorker && navigator.serviceWorker.controller, n = V.offSel.length, busy = !!V.off;
+  return `<div class="cd"><h3>Baca tanpa internet</h3><div class="mu" style="margin-bottom:8px">Simpan juz ke perangkat supaya bisa dibaca tanpa internet (satu juz sekitar ${String(MB_JUZ).replace('.', ',')} MB, semuanya sekitar ${Math.round(30 * MB_JUZ)} MB). Murotal tetap perlu internet.</div>
+      <div class="jgrid" role="group" aria-label="Pilih juz untuk disimpan">${JUZ_PAGE.map((_, i) => { const j = i + 1, sv = OFF.includes(j), on = V.offSel.includes(j); return sv ? `<button class="saved" disabled aria-label="Juz ${j}, sudah tersimpan">${j}</button>` : `<button data-a="offpick" data-v="${j}" class="${on ? 'on' : ''}" aria-pressed="${on}" aria-label="Juz ${j}" ${busy ? 'disabled' : ''}>${j}</button>`; }).join('')}</div>
+      ${busy ? `<div class="mu" id="offprog" style="margin-top:10px" role="status">${offText()}</div><button class="btn gh sm" style="margin-top:8px" data-a="offstop">Hentikan</button>`
+    : `<div class="mu" id="offsum" style="margin-top:10px" role="status">${n ? `${n} juz dipilih, sekitar ${Math.round(n * MB_JUZ)} MB.` : 'Ketuk juz yang ingin disimpan.'}</div>
+      <div class="grid2" style="margin-top:8px"><button class="btn gh sm" data-a="offall" ${OFF.length === 30 ? 'disabled' : ''}>${n && n === 30 - OFF.length ? 'Kosongkan pilihan' : 'Pilih semua'}</button><button class="btn sm" data-a="offsave" ${n ? '' : 'disabled'}>Simpan</button></div>`}
+      <div class="mu" style="margin-top:8px">${OFF.length === 30 ? 'Semua juz sudah tersimpan.' : OFF.length ? `Sudah tersimpan: ${OFF.length} juz (angka bergaris emas).` : 'Belum ada juz yang disimpan.'}</div>
       ${sw ? '' : '<div class="mu" style="margin-top:6px">Catatan: membaca tanpa internet baru berfungsi bila aplikasi dibuka dari alamat https atau sudah dipasang di ponsel.</div>'}
-      ${OFF.length && !V.off ? '<button class="link" data-a="offclear" style="margin-top:4px">Hapus semua simpanan</button>' : ''}</div>`;
+      ${OFF.length && !busy ? '<button class="link" data-a="offclear" style="margin-top:4px">Hapus semua simpanan</button>' : ''}</div>`;
 }
 
 /* ---------- pengingat harian ----------
@@ -752,7 +784,10 @@ const A = {
   unread: () => { unmark(V.page); render(); },
   readnow: () => { const p = V.page; if (!pages[p] || V.free) return; markRead(p); render(); if (V.tab === 'read') toast('Halaman ' + p + ' ditandai sudah dibaca.'); },
   play: () => { V.flash = null; V.sel = null; toggleAudio(); },
-  offsave: () => saveJuz(+(($('#offsel') || {}).value)),
+  offsave: () => saveMany(V.offSel),
+  offpick: el => { const j = +el.dataset.v, i = V.offSel.indexOf(j); if (i >= 0) V.offSel.splice(i, 1); else V.offSel.push(j); updOffSel(); },
+  offall: () => { const sisa = JUZ_PAGE.map((_, i) => i + 1).filter(j => !OFF.includes(j)); V.offSel = V.offSel.length === sisa.length ? [] : sisa; updOffSel(); },
+  offstop: el => { if (V.off) { V.off.stop = true; el.disabled = true; el.textContent = 'Menghentikan…'; } },
   offclear: () => clearOffline(),
   remind: async () => {
     if (S.remind.on) { S.remind.on = false; save(); render(); return toast('Pengingat dimatikan.'); }
