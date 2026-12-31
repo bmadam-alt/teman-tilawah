@@ -64,13 +64,14 @@ input[type=text],input[type=search],input[type=number],input[type=date],input[ty
 .sw.on::after{left:22px}
 .toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--green);color:var(--on);border:1px solid var(--gold);padding:8px 14px;border-radius:10px;font-size:14px;z-index:9;max-width:90%;text-align:center}
 /* layar Baca */
-.rd{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;padding:8px 10px 10px;gap:8px}
-.mwrap{flex:1;min-height:0;display:flex;flex-direction:column;overflow:auto}
+.rd{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;padding:8px 10px 10px;gap:8px;overflow:hidden}
+.mwrap{flex:1;min-height:0;display:flex;flex-direction:column;overflow-x:hidden;overflow-y:auto;touch-action:pan-y}
 .mushaf{background:#fffdf3;color:#16271f;border:3px double #a8861c;outline:2px solid #14573f;outline-offset:-8px;border-radius:12px;padding:14px 14px 10px;flex:1;display:flex;flex-direction:column;min-height:0}
 /* mode malam: halaman mushaf gelap tanpa warna tajwid, supaya tidak menyilaukan. Warna dibalik lalu dilunturkan;
    huruf yang tadinya berwarna diterangkan agar hampir sama putihnya, lalu semuanya diberi rona krem hangat di latar abu gelap. */
 body.dark .mushaf{filter:invert(1) grayscale(1) brightness(1.6) contrast(.86) sepia(.4) brightness(.9)}
 body.dark .ml span.hl{background-image:linear-gradient(#e0e0e0,#e0e0e0)}
+.mushaf.ghost{position:absolute;z-index:2;margin:0;pointer-events:none;flex:none}
 .mhead{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:600;margin-bottom:4px;direction:ltr}
 .mhead span{background:#fff;border:1.5px solid #14573f;border-radius:99px;padding:0 10px;color:#143d22;white-space:nowrap}
 .mbody{flex:1;display:flex;flex-direction:column;justify-content:space-between;min-height:0}
@@ -137,7 +138,7 @@ mark{background:var(--gold-l);color:inherit;border-radius:3px;padding:0 1px}
 /* ============ Teman Tilawah ============
    Aplikasi membaca Al-Qur'an per halaman mushaf (604 halaman) dengan catatan bacaan, target khatam, dan riwayat khatam.
    Semua data tersimpan di perangkat (localStorage); tidak ada server. */
-const APP_VERSION = '3.3 (pratinjau)';
+const APP_VERSION = '3.5 (pratinjau)';
 const KEY = 'tilawah:v1', CKEY = 'tilawah:surah';
 const PAGES = 604;
 const NAMES = ("Al-Fatihah,Al-Baqarah,Ali 'Imran,An-Nisa',Al-Ma'idah,Al-An'am,Al-A'raf,Al-Anfal,At-Taubah,Yunus,Hud,Yusuf,Ar-Ra'd,Ibrahim,Al-Hijr,An-Nahl,Al-Isra',Al-Kahf,Maryam,Taha,Al-Anbiya',Al-Hajj,Al-Mu'minun,An-Nur,Al-Furqan,Asy-Syu'ara',An-Naml,Al-Qasas,Al-'Ankabut,Ar-Rum,Luqman,As-Sajdah,Al-Ahzab,Saba',Fatir,Yasin,As-Saffat,Sad,Az-Zumar,Gafir,Fussilat,Asy-Syura,Az-Zukhruf,Ad-Dukhan,Al-Jasiyah,Al-Ahqaf,Muhammad,Al-Fath,Al-Hujurat,Qaf,Az-Zariyat,At-Tur,An-Najm,Al-Qamar,Ar-Rahman,Al-Waqi'ah,Al-Hadid,Al-Mujadalah,Al-Hasyr,Al-Mumtahanah,As-Saff,Al-Jumu'ah,Al-Munafiqun,At-Tagabun,At-Talaq,At-Tahrim,Al-Mulk,Al-Qalam,Al-Haqqah,Al-Ma'arij,Nuh,Al-Jinn,Al-Muzzammil,Al-Muddassir,Al-Qiyamah,Al-Insan,Al-Mursalat,An-Naba',An-Nazi'at,'Abasa,At-Takwir,Al-Infitar,Al-Mutaffifin,Al-Insyiqaq,Al-Buruj,At-Tariq,Al-A'la,Al-Gasyiyah,Al-Fajr,Al-Balad,Asy-Syams,Al-Lail,Ad-Duha,Asy-Syarh,At-Tin,Al-'Alaq,Al-Qadr,Al-Bayyinah,Az-Zalzalah,Al-'Adiyat,Al-Qari'ah,At-Takasur,Al-'Asr,Al-Humazah,Al-Fil,Quraisy,Al-Ma'un,Al-Kausar,Al-Kafirun,An-Nasr,Al-Lahab,Al-Ikhlas,Al-Falaq,An-Nas").split(',');
@@ -576,16 +577,43 @@ function render() {
 // Mode fokus: hanya halaman mushaf yang tampil. Sengaja tidak memakai layar penuh peramban: peramban selalu menampilkan
 // pesan "geser dari tepi untuk keluar dari layar penuh", dan geser dari tepi itu bertabrakan dengan geser pindah halaman.
 function setFocus(on) { V.focus = on; }
-// Geser untuk pindah halaman. Mushaf dibaca dari kanan ke kiri: geser ke kanan = halaman berikutnya.
+/* Geser untuk pindah halaman. Mushaf dibaca dari kanan ke kiri: geser ke kanan = halaman berikutnya.
+   Selama jari bergerak mendatar, halaman ikut bergeser di bawah jari. Dilepas setelah melewati batas, halaman meluncur
+   keluar dan halaman tujuan meluncur masuk (lihat slidePage); dilepas sebelum batas, halaman kembali ke tempatnya. */
+const SWIPE_MIN = 70;                      // piksel geseran agar dianggap pindah halaman
+const noMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 let sw0 = null, swAt = 0;
-document.addEventListener('touchstart', e => { sw0 = e.touches.length === 1 && e.target.closest('.mwrap') ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
-document.addEventListener('touchend', e => {
-  if (!sw0 || V.tab !== 'read' || V.jump) return;
-  const t = e.changedTouches[0], dx = t.clientX - sw0.x, dy = t.clientY - sw0.y; sw0 = null;
-  if (Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx) * .6) return;
-  swAt = Date.now(); turn(dx > 0 ? 1 : -1);
-
+function snapBack(el) {
+  if (!el || !el.isConnected) return;
+  const from = el.style.transform || 'none'; el.style.transform = '';
+  if (from !== 'none' && el.animate) el.animate([{ transform: from }, { transform: 'none' }], { duration: 180, easing: 'ease-out' });
+}
+document.addEventListener('touchstart', e => { sw0 = e.touches.length === 1 && e.target.closest('.mwrap') ? { x: e.touches[0].clientX, y: e.touches[0].clientY, lock: null, el: null, dx: 0 } : null; }, { passive: true });
+document.addEventListener('touchmove', e => {
+  if (!sw0 || e.touches.length !== 1 || V.tab !== 'read' || V.jump) return;
+  const dx = e.touches[0].clientX - sw0.x, dy = e.touches[0].clientY - sw0.y;
+  if (sw0.lock === null) {                 // arah ditentukan sekali: mendatar = membalik halaman, tegak = menggulir
+    if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+    sw0.lock = Math.abs(dx) > Math.abs(dy) * 1.3 ? 'x' : 'y';
+    if (sw0.lock === 'x' && !noMotion()) sw0.el = $('.mwrap .mushaf');
+  }
+  if (sw0.lock !== 'x' || !sw0.el) return;
+  const p = V.page, buntu = (dx > 0 && p >= PAGES) || (dx < 0 && p <= 1);
+  sw0.dx = buntu ? dx * .25 : dx;          // di halaman pertama dan terakhir halaman hanya bisa ditarik sedikit
+  sw0.el.style.transform = `translateX(${sw0.dx}px)`;
 }, { passive: true });
+function swipeEnd(e, cancelled) {
+  const s = sw0; sw0 = null; if (!s) return;
+  if (V.tab !== 'read' || V.jump) return;
+  const t = e.changedTouches && e.changedTouches[0], dx = t ? t.clientX - s.x : 0, dy = t ? t.clientY - s.y : 0;
+  const ok = !cancelled && s.lock !== 'y' && Math.abs(dx) >= SWIPE_MIN && (s.lock === 'x' || Math.abs(dy) <= Math.abs(dx) * .6);
+  if (Math.abs(dx) > 10) swAt = Date.now(); // ketukan sisa dari gerakan ini diabaikan
+  if (!ok) return snapBack(s.el);
+  const before = V.page; V.dragDx = s.dx; turn(dx > 0 ? 1 : -1); V.dragDx = 0;
+  if (V.page === before) snapBack(s.el);   // tidak jadi pindah (misalnya sudah di halaman terakhir)
+}
+document.addEventListener('touchend', e => swipeEnd(e, false), { passive: true });
+document.addEventListener('touchcancel', e => swipeEnd(e, true), { passive: true });
 // Membalik halaman. Maju (dir 1) sekaligus menandai halaman yang ditinggalkan sebagai selesai dibaca; mundur tidak menandai apa pun.
 const MIN_BACA = 20; // detik sebuah halaman harus tampil sebelum dibalik agar dicatat sebagai sudah dibaca
 function turn(dir) {
@@ -606,7 +634,30 @@ function turn(dir) {
     if (p < PAGES) goPage(p + 1); else { render(); if (baru) toast('Halaman terakhir ditandai selesai.'); }
   } else if (p > 1) goPage(p - 1);
 }
-function goPage(p, keepAudio, flash) { p = Math.max(1, Math.min(PAGES, p | 0)); V.flash = flash || null; V.sel = null; V.selTr = null; if (p !== V.page) { if (keepAudio) stopAudio(); else closeAudio(); } V.page = p; V.jump = false; V.tab = 'read'; render(); }
+/* Animasi pindah halaman: halaman lama disalin sebagai "bayangan" lalu meluncur keluar, dan halaman baru meluncur masuk
+   dari sisi sebaliknya, berdampingan. Maju = keluar ke kanan (searah geseran jari), mundur = ke kiri. Bila halaman sedang
+   ditarik jari, gerakannya diteruskan dari posisi jari itu. Tidak dijalankan bila perangkat meminta gerak dikurangi. */
+function slidePage(ghost, rect, dir, dx) {
+  const rd = $('.rd'); if (!rd || !ghost.animate) return;
+  rd.querySelectorAll('.ghost').forEach(g => g.remove());
+  const r0 = rd.getBoundingClientRect(), jarak = rect.width + 24, sisa = Math.max(0, 1 - Math.abs(dx) / jarak);
+  const opt = { duration: Math.max(110, Math.round(250 * sisa)), easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' };
+  ghost.classList.add('ghost'); ghost.setAttribute('aria-hidden', 'true'); ghost.style.transform = '';
+  ghost.style.cssText += `;left:${rect.left - dx - r0.left}px;top:${rect.top - r0.top}px;width:${rect.width}px;height:${rect.height}px`;
+  rd.appendChild(ghost);
+  const a = ghost.animate([{ transform: `translateX(${dx}px)` }, { transform: `translateX(${dir * jarak}px)` }], opt);
+  const done = () => ghost.remove(); a.onfinish = done; a.oncancel = done; setTimeout(done, 700);
+  const baru = $('.mwrap .mushaf');        // halaman tujuan; belum ada bila masih dimuat, maka ia muncul biasa
+  if (baru) baru.animate([{ transform: `translateX(${dx - dir * jarak}px)` }, { transform: 'none' }], { duration: opt.duration, easing: opt.easing });
+}
+function goPage(p, keepAudio, flash) {
+  p = Math.max(1, Math.min(PAGES, p | 0)); V.flash = flash || null; V.sel = null; V.selTr = null;
+  const old = V.tab === 'read' && !V.jump && Math.abs(p - V.page) === 1 && !noMotion() ? $('.mwrap .mushaf') : null;
+  const rect = old && old.getBoundingClientRect(), ghost = old && old.cloneNode(true), dir = p > V.page ? 1 : -1, dx = V.dragDx || 0;
+  if (p !== V.page) { if (keepAudio) stopAudio(); else closeAudio(); }
+  V.page = p; V.jump = false; V.tab = 'read'; render();
+  if (ghost) slidePage(ghost, rect, dir, dx);
+}
 
 /* ---------- memilih ayat dengan tekan lama ----------
    Ketukan singkat tetap untuk pindah halaman atau mode fokus. Menahan jari sekitar setengah detik di atas sebuah ayat
